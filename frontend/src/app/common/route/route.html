@@ -1,0 +1,25 @@
+<ol class="route-list">
+  @for (item of orderedVia(); track $index; let first = $first; let last = $last) {
+    <li
+      class="route-stop"
+      [class.is-first]="first"
+      [class.is-last]="last"
+      [class.is-origin]="item.role === 'origin'"
+      [class.is-current]="item.role === 'current'"
+      [class.is-destination]="item.role === 'destination'"
+    >
+      <span class="route-time">
+        @if (item.isDelayed) {
+          <span class="time-scheduled-struck">{{ item.scheduledTime }}</span>
+          <span class="time-actual">{{ item.actualTime }}</span>
+        } @else if (item.scheduledTime) {
+          <span>{{ item.scheduledTime }}</span>
+        }
+      </span>
+      <span class="route-track" aria-hidden="true">
+        <span class="route-dot"></span>
+      </span>
+      <span class="route-place">{{ item.place }}</span>
+    </li>
+  }
+</ol>

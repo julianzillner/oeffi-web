@@ -1,0 +1,121 @@
+.item-card {
+  margin: 10px 0;
+}
+
+.times-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.time-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.time-departure {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.time-arrival {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.time-label {
+  font-size: 0.75rem;
+  color: var(--mat-sys-on-surface-variant);
+  line-height: 1.2;
+}
+
+.time-separator {
+  color: var(--mat-sys-outline);
+  font-size: 1rem;
+  line-height: 1.4;
+  flex-shrink: 0;
+  padding-bottom: 1px;
+}
+
+.time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  font-weight: 500;
+  margin: 0;
+}
+
+.time-arrival .time {
+  justify-content: flex-end;
+}
+
+.scheduled-struck {
+  text-decoration: line-through;
+  color: var(--mat-sys-on-surface-variant);
+  font-weight: 400;
+}
+
+.time-unavailable {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.delay {
+  color: var(--mat-sys-error);
+  font-weight: 600;
+}
+
+.actual {
+  font-weight: 600;
+}
+
+.on-time {
+  color: #2e7d32;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.route-section {
+  margin-top: 8px;
+}
+
+.route-toggle {
+  padding-left: 4px;
+  padding-right: 12px;
+}
+
+.route-chevron {
+  transition: transform 250ms ease;
+
+  &.expanded {
+    transform: rotate(180deg);
+  }
+}
+
+.route-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms ease,
+    opacity 220ms ease;
+
+  &.expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+.route-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+
+  app-route {
+    display: block;
+    padding-top: 4px;
+  }
+}

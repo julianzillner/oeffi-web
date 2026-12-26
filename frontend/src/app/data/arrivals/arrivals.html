@@ -1,0 +1,6 @@
+@if (error()) {
+  <p>{{ error() }}</p>
+}
+@for (item of items(); track item.tripId || item.id || $index) {
+  <app-journey-card [item]="item" mode="arrival" />
+}

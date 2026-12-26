@@ -1,0 +1,113 @@
+<main class="container">
+  <h1>Info &amp; Rechtliches</h1>
+
+  <section>
+    <h2>Über dieses Projekt</h2>
+    <p>
+      <strong>Oeffi Web</strong> ist ein privates, nicht-kommerzielles Open-Source-Projekt@if (siteInfo().owner) {
+        von {{ siteInfo().owner }}
+      } zur Anzeige von Echtzeit-Abfahrten, Ankünften und Fahrtverläufen.
+    </p>
+    <p>
+      Diese Website steht in <strong>keinerlei Zusammenhang</strong> mit der Deutschen Bahn AG oder
+      anderen Verkehrsunternehmen und spiegelt zu keiner Zeit offizielle Meinungen, Aussagen oder
+      Angebote dieser Unternehmen wider.
+    </p>
+  </section>
+
+  @if (siteInfo().impressumUrl) {
+    <section>
+      <h2>Impressum</h2>
+      <p>
+        Das Impressum findest du unter
+        <a [href]="siteInfo().impressumUrl" target="_blank" rel="noopener noreferrer">
+          {{ siteInfo().impressumUrl }}
+        </a>.
+      </p>
+    </section>
+  }
+
+  <section>
+    <h2>Datenquellen &amp; Lizenzen</h2>
+    <p>
+      Zur Anzeige der Fahrplan- und Bahnhofsdaten nutzt diese Anwendung folgende externe
+      Datenquellen:
+    </p>
+
+    <div class="source-card">
+      <h3>Transitous / MOTIS</h3>
+      <p>
+        <strong>Quellenangabe:</strong> Fahrplandaten:
+        <a href="https://transitous.org" target="_blank" rel="noopener noreferrer">
+          Transitous
+        </a>
+        (powered by
+        <a href="https://github.com/motis-project/motis" target="_blank" rel="noopener noreferrer">
+          MOTIS
+        </a>)
+      </p>
+      <p>
+        Die Haltestellensuche sowie Echtzeit-Abfahrten und -Ankünfte werden über die offene
+        Transitous / MOTIS 2 API bereitgestellt (nicht-kommerziell, ohne API-Key).
+      </p>
+      <p>
+        <strong>Datenquellen &amp; Lizenzen der Feeds:</strong>
+        <a href="https://transitous.org/sources/" target="_blank" rel="noopener noreferrer">
+          transitous.org/sources
+        </a><br />
+        <strong>Kartendaten:</strong> &copy;
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+          OpenStreetMap contributors
+        </a>
+      </p>
+      <p class="legal-note">
+        Diese Anwendung steht unter der MIT-Lizenz (Open Source, nicht-kommerziell) und nutzt die
+        API im Rahmen der Hinweise auf
+        <a href="https://transitous.org/api/" target="_blank" rel="noopener noreferrer">
+          transitous.org/api
+        </a>.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Datenschutz</h2>
+    <p>
+      Beim Aufruf dieser Website können aus technischen Gründen Server-Zugriffsdaten (z.&nbsp;B.
+      Datum und Uhrzeit des Zugriffs, aufgerufene Seite, verwendeter Browser/User-Agent sowie der
+      Referer) verarbeitet werden. Diese Daten dienen ausschließlich dem sicheren Betrieb und der
+      Fehleranalyse.
+    </p>
+    <p>
+      Es erfolgt keine Auswertung zu Werbe- oder Trackingzwecken und keine Weitergabe
+      personenbezogener Daten an Dritte. Abfragen an die Transitous / MOTIS API
+      erfolgen serverseitig über das Backend.
+    </p>
+    @if (siteInfo().impressumUrl) {
+      <p>
+        Kontaktmöglichkeiten bei Fragen zum Datenschutz findest du im
+        <a [href]="siteInfo().impressumUrl" target="_blank" rel="noopener noreferrer">
+          Impressum
+        </a>.
+      </p>
+    }
+  </section>
+
+  <section>
+    <h2>Haftungsausschluss</h2>
+    <p>
+      Alle Angaben, Abfahrts- und Ankunftszeiten sowie Bahnhofsinformationen erfolgen
+      <strong>ohne Gewähr</strong> auf Richtigkeit, Vollständigkeit oder Aktualität. Maßgeblich
+      sind stets die offiziellen Angaben vor Ort bzw. der jeweiligen Verkehrsunternehmen.
+    </p>
+    <p>
+      Für Inhalte externer Links sind ausschließlich deren Betreiber verantwortlich. Bei
+      Bekanntwerden von Rechtsverletzungen werden entsprechende Links umgehend entfernt.
+    </p>
+    <p class="legal-note">
+      Hinweis: Die Hinweise zu externen Schnittstellen und Lizenzen dienen der transparenten
+      Information und stellen keine Rechtsberatung dar. Maßgeblich sind immer die jeweils
+      aktuellen Originalbedingungen der Anbieter.
+    </p>
+  </section>
+</main>

@@ -1,0 +1,12 @@
+.env
+.env.*
+data
+.git
+.gitignore
+.vscode
+__debug_bin*
+backend
+*.test
+README.md
+Dockerfile
+docker-compose.yml

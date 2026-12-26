@@ -1,0 +1,105 @@
+<mat-card class="item-card" appearance="outlined">
+  <mat-card-header>
+    @if (destination()) {
+      <mat-card-subtitle>
+        @if (mode() === 'arrival' && origin()) {
+          <h3>{{ origin() }}</h3>
+        } @else {
+          <h3>{{ destination() }}</h3>
+        }
+      </mat-card-subtitle>
+    }
+  </mat-card-header>
+  <mat-card-content>
+    @if (hasTimeRow()) {
+      <div class="times-row">
+        <div class="time-block time-departure">
+          <span class="time-label">Abfahrt</span>
+          <p class="time">
+            @if (departureDisplay().scheduled) {
+              @if (departureDisplay().delayMinutes > 0) {
+                <span class="scheduled-struck">{{ departureDisplay().scheduled }}</span>
+                @if (mode() === 'arrival' || arrivalDisplay().scheduled) {
+                  <span class="delay">+{{ departureDisplay().delayMinutes }} min</span>
+                  <span class="actual">{{ departureDisplay().actual }}</span>
+                }
+              } @else {
+                <span class="scheduled">{{ departureDisplay().scheduled }}</span>
+              }
+            } @else {
+              <span class="time-unavailable">–</span>
+            }
+          </p>
+        </div>
+
+        <span class="time-separator" aria-hidden="true">→</span>
+
+        <div class="time-block time-arrival">
+          @if (arrivalDisplay().scheduled) {
+            <span class="time-label">Ankunft</span>
+            <p class="time">
+              @if (arrivalDisplay().delayMinutes > 0) {
+                <span class="scheduled-struck">{{ arrivalDisplay().scheduled }}</span>
+                <span class="delay">+{{ arrivalDisplay().delayMinutes }} min</span>
+                <span class="actual">{{ arrivalDisplay().actual }}</span>
+              } @else {
+                <span class="scheduled">{{ arrivalDisplay().scheduled }}</span>
+              }
+            </p>
+          } @else if (mode() === 'departure' && departureDisplay().delayMinutes > 0) {
+            <span class="time-label">Voraussichtlich</span>
+            <p class="time">
+              <span class="delay">+{{ departureDisplay().delayMinutes }} min</span>
+              <span class="actual">{{ departureDisplay().actual }}</span>
+            </p>
+          } @else {
+            <span class="time-label">Status</span>
+            <p class="time">
+              <span class="on-time">pünktlich</span>
+            </p>
+          }
+        </div>
+      </div>
+    }
+
+    <app-train-display
+      [trainCategory]="item().category || 'undefined'"
+      [trainLine]="title()"
+    ></app-train-display>
+
+    @if (item().cancelled) {
+      <p class="delay">Fällt aus</p>
+    }
+
+    <p>Gleis {{ item().platform || '–' }}</p>
+
+    <app-info-by-train-category
+      [trainCategory]="item().category || 'undefined'"
+    ></app-info-by-train-category>
+
+    @if (via().length > 0) {
+      <div class="route-section">
+        <button
+          mat-button
+          type="button"
+          class="route-toggle"
+          [attr.aria-expanded]="showRoute()"
+          (click)="toggleRoute()"
+        >
+          <mat-icon style="color: firebrick" class="route-chevron" [class.expanded]="showRoute()"
+            >expand_more</mat-icon
+          >
+          <span style="color: firebrick">{{
+            showRoute() ? 'Streckenverlauf ausblenden' : 'Streckenverlauf anzeigen'
+          }}</span>
+        </button>
+
+        <div class="route-panel" [class.expanded]="showRoute()">
+          <div class="route-panel-inner">
+            <app-route [via]="via()" [mode]="mode()"></app-route>
+          </div>
+        </div>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

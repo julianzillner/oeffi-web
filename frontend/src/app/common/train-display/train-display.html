@@ -1,0 +1,25 @@
+
+
+@switch (trainCategory()) {
+  @case ("S") {
+    <div style="background-color: #408335;" class="train-line">
+      <mat-icon>train</mat-icon>
+      {{trainLine()}}
+    </div>
+  }
+
+
+  @case ("ICE") {
+    <div style="background-color: #474646;" class="train-line">
+      <mat-icon>train</mat-icon>
+      {{trainLine()}}
+    </div>
+  }
+
+  @default {
+    <div style="background-color: firebrick;" class="train-line">
+      <mat-icon>train</mat-icon>
+      {{ trainLine() }}
+    </div>
+  }
+}

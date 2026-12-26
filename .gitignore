@@ -1,0 +1,19 @@
+# Umgebungsvariablen & Geheimnisse
+.env
+.env.*
+!.env.example
+
+# Lokale Daten & Debug-Artefakte
+backend/data/
+backend/__debug_bin*
+backend/*.test
+
+# Frontend / Node
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

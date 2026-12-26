@@ -1,0 +1,458 @@
+openapi: 3.1.0
+info:
+  title: Oeffi-Web API
+  version: 1.0.0
+  description: |
+    Schlanke REST-API für Echtzeit-Ankünfte, -Abfahrten, Haltestellensuche und
+    Fahrtverläufe auf Basis der offenen Transitous / MOTIS 2 API (ohne API-Key).
+servers:
+  - url: http://localhost:8080
+    description: Lokaler Server
+
+paths:
+  /api/health:
+    get:
+      summary: Statuscheck
+      operationId: getHealth
+      tags: [System]
+      responses:
+        '200':
+          description: Server ist erreichbar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /api/site-info:
+    get:
+      summary: Betreiber- und Impressumsinformationen
+      operationId: getSiteInfo
+      tags: [System]
+      responses:
+        '200':
+          description: Optionale Angaben des jeweiligen Hosters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteInfoResponse'
+
+  /api/popular-cities:
+    get:
+      summary: Beliebte Startseiten-Bahnhöfe
+      operationId: getPopularCities
+      tags: [Stations]
+      responses:
+        '200':
+          description: Statische Liste beliebter Bahnhöfe
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PopCity'
+
+  /api/stations:
+    get:
+      summary: Haltestellen suchen
+      operationId: searchStations
+      tags: [Stations]
+      parameters:
+        - name: q
+          in: query
+          description: Suchbegriff (leer liefert beliebte Bahnhöfe)
+          required: false
+          schema:
+            type: string
+            example: Passau
+      responses:
+        '200':
+          description: Gefundene Haltestellen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationsResponse'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+  /api/arrivals:
+    get:
+      summary: Ankünfte ab der aktuellen Uhrzeit
+      operationId: getArrivals
+      tags: [Boards]
+      parameters:
+        - $ref: '#/components/parameters/StationQuery'
+        - $ref: '#/components/parameters/StopIdQuery'
+        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: '#/components/parameters/ModeQuery'
+      responses:
+        '200':
+          description: Ankünfte ab jetzt
+          headers:
+            X-Resolved-Stop-Id:
+              $ref: '#/components/headers/XResolvedStopId'
+            X-Resolved-Name:
+              $ref: '#/components/headers/XResolvedName'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrivalsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+  /api/arrivals/{station}:
+    get:
+      summary: Ankünfte per Name, Slug oder Stop-ID
+      operationId: getArrivalsByStation
+      tags: [Boards]
+      parameters:
+        - $ref: '#/components/parameters/StationPath'
+        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: '#/components/parameters/ModeQuery'
+      responses:
+        '200':
+          description: Ankünfte ab jetzt
+          headers:
+            X-Resolved-Stop-Id:
+              $ref: '#/components/headers/XResolvedStopId'
+            X-Resolved-Name:
+              $ref: '#/components/headers/XResolvedName'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrivalsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+  /api/departures:
+    get:
+      summary: Abfahrten ab der aktuellen Uhrzeit
+      operationId: getDepartures
+      tags: [Boards]
+      parameters:
+        - $ref: '#/components/parameters/StationQuery'
+        - $ref: '#/components/parameters/StopIdQuery'
+        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: '#/components/parameters/ModeQuery'
+      responses:
+        '200':
+          description: Abfahrten ab jetzt
+          headers:
+            X-Resolved-Stop-Id:
+              $ref: '#/components/headers/XResolvedStopId'
+            X-Resolved-Name:
+              $ref: '#/components/headers/XResolvedName'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeparturesResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+  /api/departures/{station}:
+    get:
+      summary: Abfahrten per Name, Slug oder Stop-ID
+      operationId: getDeparturesByStation
+      tags: [Boards]
+      parameters:
+        - $ref: '#/components/parameters/StationPath'
+        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: '#/components/parameters/ModeQuery'
+      responses:
+        '200':
+          description: Abfahrten ab jetzt
+          headers:
+            X-Resolved-Stop-Id:
+              $ref: '#/components/headers/XResolvedStopId'
+            X-Resolved-Name:
+              $ref: '#/components/headers/XResolvedName'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeparturesResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+  /api/trip:
+    get:
+      summary: Vollständiger Fahrtverlauf mit Zwischenhalten und -zeiten
+      operationId: getTrip
+      tags: [Trips]
+      parameters:
+        - name: tripId
+          in: query
+          required: true
+          description: Transitous Trip-ID aus einer Ankunfts- oder Abfahrtsantwort
+          schema:
+            type: string
+            example: 20261226_23:10_de-DELFI_3529317235
+      responses:
+        '200':
+          description: Geordnete Liste aller Halte dieser Fahrt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+components:
+  parameters:
+    StationQuery:
+      name: station
+      in: query
+      required: false
+      description: Bahnhofname, Slug oder Stop-ID (Standard Passau Hbf)
+      schema:
+        type: string
+        default: Passau Hbf
+    StopIdQuery:
+      name: stopId
+      in: query
+      required: false
+      description: Direkte Transitous Stop-ID (Alternative zu station)
+      schema:
+        type: string
+    StationPath:
+      name: station
+      in: path
+      required: true
+      description: Bahnhofname, Slug oder Stop-ID
+      schema:
+        type: string
+        example: passau-hbf
+    LimitQuery:
+      name: limit
+      in: query
+      required: false
+      description: Maximale Anzahl Einträge (1–100)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 15
+    ModeQuery:
+      name: mode
+      in: query
+      required: false
+      description: Kommagetrennte MOTIS-Verkehrsmittel (z. B. BUS,COACH oder REGIONAL_RAIL,HIGHSPEED_RAIL)
+      schema:
+        type: string
+
+  headers:
+    XResolvedStopId:
+      description: Aufgelöste Transitous Stop-ID
+      schema:
+        type: string
+    XResolvedName:
+      description: URL-kodierter Name der aufgelösten Haltestelle
+      schema:
+        type: string
+
+  responses:
+    BadRequest:
+      description: Ungültiger oder fehlender Parameter
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Haltestelle nicht gefunden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    BadGateway:
+      description: Upstream-API (Transitous) aktuell nicht erreichbar
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: ok
+
+    SiteInfoResponse:
+      type: object
+      properties:
+        owner:
+          type: string
+          example: Max Mustermann
+        impressumUrl:
+          type: string
+          format: uri
+          example: https://example.com/impressum
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    PopCity:
+      type: object
+      required: [name, state, route]
+      properties:
+        name:
+          type: string
+          example: Berlin Hbf
+        state:
+          type: string
+          example: Berlin
+        route:
+          type: string
+          example: Berlin-Hbf
+
+    Station:
+      type: object
+      required: [slug, name, id]
+      properties:
+        slug:
+          type: string
+          example: passau-hbf
+        name:
+          type: string
+          example: Passau Hbf
+        id:
+          type: string
+          example: at-Railway-Current-Reference-Data-2027_de:09262:156:1:1
+
+    StationsResponse:
+      type: object
+      required: [stations]
+      properties:
+        stations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Station'
+
+    JourneyStop:
+      type: object
+      required: [place]
+      properties:
+        place:
+          type: string
+        timeSchedule:
+          type: string
+          format: date-time
+        time:
+          type: string
+          format: date-time
+        timeDelayed:
+          type: string
+          format: date-time
+
+    ViaStop:
+      type: object
+      required: [place, role]
+      properties:
+        place:
+          type: string
+        role:
+          type: string
+          enum: [origin, via, current, destination]
+        timeSchedule:
+          type: string
+          format: date-time
+        time:
+          type: string
+          format: date-time
+        timeDelayed:
+          type: string
+          format: date-time
+
+    JourneyEntry:
+      type: object
+      required: [id, line, category]
+      properties:
+        id:
+          type: string
+        tripId:
+          type: string
+        place:
+          type: string
+        timeSchedule:
+          type: string
+          format: date-time
+        time:
+          type: string
+          format: date-time
+        timeDelayed:
+          type: string
+          format: date-time
+        cancelled:
+          type: boolean
+        realTime:
+          type: boolean
+        line:
+          type: string
+          example: RE3
+        category:
+          type: string
+          example: RE
+        mode:
+          type: string
+          example: REGIONAL_RAIL
+        platform:
+          type: string
+        direction:
+          type: string
+        origin:
+          $ref: '#/components/schemas/JourneyStop'
+        destination:
+          $ref: '#/components/schemas/JourneyStop'
+        via:
+          type: array
+          items:
+            $ref: '#/components/schemas/ViaStop'
+
+    ArrivalsResponse:
+      type: object
+      required: [arrivals]
+      properties:
+        arrivals:
+          type: array
+          items:
+            $ref: '#/components/schemas/JourneyEntry'
+
+    DeparturesResponse:
+      type: object
+      required: [departures]
+      properties:
+        departures:
+          type: array
+          items:
+            $ref: '#/components/schemas/JourneyEntry'
+
+    TripResponse:
+      type: object
+      required: [stops]
+      properties:
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/ViaStop'

@@ -1,0 +1,7 @@
+<app-station-search></app-station-search>
+
+<div class="cities">
+  @for (item of allPopularCities(); track $index) {
+    <app-popular-city [city]="item"></app-popular-city>
+  }
+</div>

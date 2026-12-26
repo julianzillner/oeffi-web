@@ -1,0 +1,11 @@
+.git
+.gitignore
+**/.env
+**/.env.*
+**/.vscode
+**/node_modules
+**/.angular
+frontend/dist
+backend/data
+backend/__debug_bin*
+backend/*.test

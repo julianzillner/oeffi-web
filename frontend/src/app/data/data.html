@@ -1,0 +1,42 @@
+<app-station-search></app-station-search>
+<div class="container">
+  <div class="station-header">
+    <h1>{{ location() }}</h1>
+    <mat-button-toggle-group
+      aria-label="Verkehrsmittel"
+      [hideSingleSelectionIndicator]="true"
+      [value]="transport()"
+      (change)="transport.set($event.value)"
+    >
+      <mat-button-toggle value="rail">
+        <mat-icon class="toggle-icon">train</mat-icon>
+        Bahn
+      </mat-button-toggle>
+      <mat-button-toggle value="bus">
+        <mat-icon class="toggle-icon">directions_bus</mat-icon>
+        Bus
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+  <mat-tab-group>
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">south_west</mat-icon>
+        Ankunft
+      </ng-template>
+      <ng-template matTabContent>
+        <app-arrivals [items]="arrivals()" [error]="arrivalsError()" />
+      </ng-template>
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">arrow_outward</mat-icon>
+        Abfahrt
+      </ng-template>
+      <ng-template matTabContent>
+        <app-departures [items]="departures()" [error]="departuresError()" />
+      </ng-template>
+    </mat-tab>
+  </mat-tab-group>
+</div>

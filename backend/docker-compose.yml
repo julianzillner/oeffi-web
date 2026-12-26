@@ -1,0 +1,15 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    ports:
+      - "${PORT:-5098}:${PORT:-5098}"
+    environment:
+      PORT: "${PORT:-5098}"
+      FRONTEND_DIR: "/app/frontend"
+      TRANSITOUS_BASE_URL: "https://api.transitous.org"
+      TRANSITOUS_USER_AGENT: "Oeffi-Web/1.0 (https://github.com/julianzillner/Oeffi-Web)"
+      SITE_OWNER: ""
+      IMPRESSUM_URL: ""
+    restart: unless-stopped
