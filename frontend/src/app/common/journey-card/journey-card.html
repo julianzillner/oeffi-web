@@ -3,9 +3,9 @@
     @if (destination()) {
       <mat-card-subtitle>
         @if (mode() === 'arrival' && origin()) {
-          <h3>{{ origin() }}</h3>
+          <h1>{{ origin() }}</h1>
         } @else {
-          <h3>{{ destination() }}</h3>
+          <h1>{{ destination() }}</h1>
         }
       </mat-card-subtitle>
     }
