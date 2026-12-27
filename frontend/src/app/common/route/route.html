@@ -1,5 +1,12 @@
 <ol class="route-list">
   @for (item of orderedVia(); track $index; let first = $first; let last = $last) {
+    @if (item.dayDivider) {
+      <li class="route-day-divider" role="separator">
+        <span class="route-day-spacer" aria-hidden="true"></span>
+        <span class="route-track" aria-hidden="true"></span>
+        <span class="route-day-pill">{{ item.dayDivider }}</span>
+      </li>
+    }
     <li
       class="route-stop"
       [class.is-first]="first"

@@ -1,6 +1,9 @@
 @if (error()) {
   <p>{{ error() }}</p>
 }
-@for (item of items(); track item.tripId || item.id || $index) {
-  <app-journey-card [item]="item" mode="departure" />
+@for (row of rows(); track row.item.tripId || row.item.id || $index) {
+  @if (row.dayDivider) {
+    <app-day-divider [label]="row.dayDivider"></app-day-divider>
+  }
+  <app-journey-card [item]="row.item" mode="departure" />
 }

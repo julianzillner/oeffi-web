@@ -5,7 +5,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { catchError, of } from 'rxjs';
 import { Alert, Api, JourneyEntry, TripDetails, Via } from '../../api';
-import { InfoByTrainCategory } from '../info-by-train-category/info-by-train-category';
+import { hasTrainCategoryInfo, InfoByTrainCategory } from '../info-by-train-category/info-by-train-category';
 import { JourneyAlerts } from './journey-alerts/journey-alerts';
 import { JourneyMeta } from './journey-meta/journey-meta';
 import { JourneyRoutePanel } from './journey-route-panel/journey-route-panel';
@@ -33,7 +33,13 @@ export class JourneyCard {
   public item = input.required<JourneyEntry>();
   public mode = input<'arrival' | 'departure'>('departure');
 
-  public showRoute = signal(false);
+  public activePanel = signal<'route' | 'info' | null>(null);
+  public showRoute = computed(() => this.activePanel() === 'route');
+  public showInfo = computed(() => this.activePanel() === 'info');
+  public hasCategoryInfo = computed(() => hasTrainCategoryInfo(this.item().category));
+  public hasOpenPanel = computed(
+    () => (this.showRoute() && this.via().length > 0) || this.showInfo(),
+  );
   private loadedTrip = signal<TripDetails | null>(null);
   private loadedStops = computed<Via[] | null>(() => this.loadedTrip()?.stops ?? null);
   private loadedTripId = '';
@@ -75,11 +81,23 @@ export class JourneyCard {
   });
 
   public toggleRoute(): void {
-    const nextOpen = !this.showRoute();
-    this.showRoute.set(nextOpen);
-    if (nextOpen) {
+    const next = this.activePanel() === 'route' ? null : 'route';
+    this.activePanel.set(next);
+    if (next === 'route') {
       this.ensureStopsLoaded();
     }
+  }
+
+  public toggleInfo(): void {
+    const next = this.activePanel() === 'info' ? null : 'info';
+    this.activePanel.set(next);
+    if (next === 'info' && !this.item().agencyName) {
+      this.ensureStopsLoaded();
+    }
+  }
+
+  public closePanel(): void {
+    this.activePanel.set(null);
   }
 
   private origin = computed(() => this.item().origin?.place ?? '');

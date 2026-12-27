@@ -1,12 +1,21 @@
 <mat-card class="item-card" appearance="outlined">
-  <div class="card-split" [class.has-route]="showRoute() && via().length > 0">
+  <div class="card-split" [class.has-panel]="hasOpenPanel()">
     <div class="card-main">
       <mat-card-header>
-        @if (headline()) {
-          <mat-card-subtitle>
+        <div class="header-text">
+          @if (headline()) {
             <h1>{{ headline() }}</h1>
-          </mat-card-subtitle>
-        }
+          }
+          <p class="platform-line">
+            Gleis
+            @if (item().platformSchedule) {
+              <span class="scheduled-struck">{{ item().platformSchedule }}</span>
+              <span class="platform-changed">{{ item().platform }}</span>
+            } @else {
+              <span class="platform-value">{{ item().platform || '–' }}</span>
+            }
+          </p>
+        </div>
       </mat-card-header>
       <mat-card-content>
         <app-journey-time
@@ -20,44 +29,93 @@
         <app-journey-meta
           [category]="item().category || 'undefined'"
           [line]="title()"
-          [agencyName]="agencyName()"
           [cancelled]="item().cancelled ?? false"
-          [platform]="item().platform"
-          [platformSchedule]="item().platformSchedule"
         ></app-journey-meta>
 
         <app-journey-alerts [alerts]="alerts()"></app-journey-alerts>
 
-        <app-info-by-train-category
-          [trainCategory]="item().category || 'undefined'"
-        ></app-info-by-train-category>
+        <div class="card-actions">
+          @if (via().length > 0) {
+            <button
+              mat-button
+              type="button"
+              class="panel-toggle"
+              [class.is-active]="showRoute()"
+              [attr.aria-expanded]="showRoute()"
+              (click)="toggleRoute()"
+            >
+              <mat-icon class="panel-toggle-icon" aria-hidden="true">{{
+                showRoute() ? 'close' : 'alt_route'
+              }}</mat-icon>
+              <span>{{
+                showRoute() ? 'Streckenverlauf schließen' : 'Streckenverlauf anzeigen'
+              }}</span>
+            </button>
+          }
 
-        @if (via().length > 0) {
           <button
             mat-button
             type="button"
-            class="route-toggle"
-            [attr.aria-expanded]="showRoute()"
-            (click)="toggleRoute()"
+            class="panel-toggle"
+            [class.is-active]="showInfo()"
+            [attr.aria-expanded]="showInfo()"
+            (click)="toggleInfo()"
           >
-            <mat-icon class="route-toggle-icon" aria-hidden="true">{{
-              showRoute() ? 'close' : 'alt_route'
+            <mat-icon class="panel-toggle-icon" aria-hidden="true">{{
+              showInfo() ? 'close' : 'info'
             }}</mat-icon>
-            <span>{{
-              showRoute() ? 'Streckenverlauf schließen' : 'Streckenverlauf anzeigen'
-            }}</span>
+            <span>{{ showInfo() ? 'Infos schließen' : 'Mehr Infos' }}</span>
           </button>
-        }
+        </div>
       </mat-card-content>
     </div>
 
     @if (showRoute() && via().length > 0) {
       <app-journey-route-panel
-        class="card-route"
+        class="card-side-panel"
         [via]="via()"
         [mode]="mode()"
-        (closed)="toggleRoute()"
+        (closed)="closePanel()"
       ></app-journey-route-panel>
+    } @else if (showInfo()) {
+      <div class="card-side-panel info-pane">
+        <div class="info-pane-header">
+          <div class="info-pane-title">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <span>Mehr Infos</span>
+          </div>
+          <button
+            mat-icon-button
+            type="button"
+            class="info-pane-close"
+            aria-label="Infos schließen"
+            (click)="closePanel()"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        <div class="info-pane-body">
+          @if (agencyName()) {
+            <div class="info-row">
+              <mat-icon aria-hidden="true">business</mat-icon>
+              <div class="info-row-text">
+                <span class="info-row-label">Betreiber</span>
+                <span class="info-row-value">{{ agencyName() }}</span>
+              </div>
+            </div>
+          }
+
+          @if (hasCategoryInfo()) {
+            <app-info-by-train-category
+              [trainCategory]="item().category || 'undefined'"
+            ></app-info-by-train-category>
+          }
+
+          @if (!agencyName() && !hasCategoryInfo()) {
+            <p class="info-empty">Keine weiteren Informationen verfügbar.</p>
+          }
+        </div>
+      </div>
     }
   </div>
 </mat-card>

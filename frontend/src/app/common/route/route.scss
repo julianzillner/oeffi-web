@@ -8,6 +8,36 @@
   padding: 4px 0;
 }
 
+.route-day-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 30px;
+}
+
+.route-day-spacer {
+  min-width: 68px;
+  flex-shrink: 0;
+}
+
+.route-day-divider .route-track {
+  align-self: stretch;
+}
+
+.route-day-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent-red, #ff6b6b);
+  background-color: rgba(255, 107, 107, 0.12);
+  border: 1px solid rgba(255, 107, 107, 0.25);
+  margin: 4px 0;
+}
+
 .route-stop {
   display: flex;
   align-items: stretch;

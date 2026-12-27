@@ -10,8 +10,5 @@ import { TrainDisplay } from '../../train-display/train-display';
 export class JourneyMeta {
   public category = input('undefined');
   public line = input.required<string>();
-  public agencyName = input('');
   public cancelled = input(false);
-  public platform = input<string>();
-  public platformSchedule = input<string>();
 }

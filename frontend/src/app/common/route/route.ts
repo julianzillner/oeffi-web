@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Via } from '../../api';
+import { formatDayLabel, getLocalDayKey } from '../date-label';
 
 export interface RouteTimeSlot {
   kind?: 'an' | 'ab';
@@ -16,6 +17,7 @@ export interface RouteStopView extends Via {
   timeSlots: RouteTimeSlot[];
   dwellMinutes: number;
   slug: string;
+  dayDivider: string;
 }
 
 @Component({
@@ -54,9 +56,28 @@ export class Route {
       }
     }
 
+    let prevDayKey = '';
     return list.map((stop, idx) => {
       const isFirst = idx === 0;
       const isLast = idx === list.length - 1;
+      const primaryTs =
+        stop.arrivalDelayed ??
+        stop.arrival ??
+        stop.arrivalSchedule ??
+        stop.departureDelayed ??
+        stop.departure ??
+        stop.departureSchedule ??
+        stop.timeDelayed ??
+        stop.time ??
+        stop.timeSchedule;
+      const dayKey = getLocalDayKey(primaryTs);
+      let dayDivider = '';
+      if (idx > 0 && dayKey && prevDayKey && dayKey !== prevDayKey) {
+        dayDivider = formatDayLabel(primaryTs);
+      }
+      if (dayKey) {
+        prevDayKey = dayKey;
+      }
       const legacy = this.buildTimeSlot(stop.timeSchedule, stop.time, stop.timeDelayed);
       const arrival = this.buildTimeSlot(
         stop.arrivalSchedule,
@@ -107,6 +128,7 @@ export class Route {
         timeSlots,
         dwellMinutes,
         slug: this.slugifyPlace(stop.place),
+        dayDivider,
       };
     });
   });

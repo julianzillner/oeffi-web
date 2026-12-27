@@ -7,31 +7,8 @@
   gap: 8px;
 }
 
-.agency-name {
-  display: block;
-  margin-top: 4px;
-  font-size: 0.8rem;
-  color: var(--mat-sys-on-surface-variant);
-}
-
 .cancelled {
   color: var(--mat-sys-error);
   font-weight: 600;
-}
-
-.platform-line {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.scheduled-struck {
-  text-decoration: line-through;
-  color: var(--mat-sys-error);
-  font-weight: 400;
-}
-
-.platform-changed {
-  color: var(--mat-sys-error);
-  font-weight: 600;
+  margin: 8px 0 0;
 }

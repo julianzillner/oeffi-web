@@ -2,20 +2,6 @@
   <app-train-display [trainCategory]="category()" [trainLine]="line()"></app-train-display>
 </div>
 
-@if (agencyName()) {
-  <span class="agency-name">{{ agencyName() }}</span>
-}
-
 @if (cancelled()) {
   <p class="cancelled">Fällt aus</p>
 }
-
-<p class="platform-line">
-  Gleis
-  @if (platformSchedule()) {
-    <span class="scheduled-struck">{{ platformSchedule() }}</span>
-    <span class="platform-changed">{{ platform() }}</span>
-  } @else {
-    {{ platform() || '–' }}
-  }
-</p>
