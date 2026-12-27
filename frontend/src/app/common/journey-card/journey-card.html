@@ -32,7 +32,12 @@
           </p>
         </div>
 
-        <span class="time-separator" aria-hidden="true">→</span>
+        <span class="time-separator" aria-hidden="true">
+          →
+          @if (durationLabel()) {
+            <span class="trip-duration">{{ durationLabel() }}</span>
+          }
+        </span>
 
         <div class="time-block time-arrival">
           @if (arrivalDisplay().scheduled) {
@@ -62,16 +67,52 @@
       </div>
     }
 
-    <app-train-display
-      [trainCategory]="item().category || 'undefined'"
-      [trainLine]="title()"
-    ></app-train-display>
-
+    <div class="train-row">
+      <app-train-display
+        [trainCategory]="item().category || 'undefined'"
+        [trainLine]="title()"
+      ></app-train-display>
+    </div>
+    
+    @if (agencyName()) {
+      <span class="agency-name">{{ agencyName() }}</span>
+    }
     @if (item().cancelled) {
       <p class="delay">Fällt aus</p>
     }
 
-    <p>Gleis {{ item().platform || '–' }}</p>
+    <p class="platform-line">
+      Gleis
+      @if (item().platformSchedule) {
+        <span class="scheduled-struck">{{ item().platformSchedule }}</span>
+        <span class="platform-changed">{{ item().platform }}</span>
+      } @else {
+        {{ item().platform || '–' }}
+      }
+    </p>
+
+    @if (alerts().length > 0) {
+      <ul class="alerts-list">
+        @for (alert of alerts(); track $index) {
+          <li class="alert-item">
+            <mat-icon class="alert-icon" aria-hidden="true">warning_amber</mat-icon>
+            <div class="alert-body">
+              @if (alert.header) {
+                <strong class="alert-header">{{ alert.header }}</strong>
+              }
+              @if (alert.description) {
+                <span class="alert-desc">{{ alert.description }}</span>
+              }
+              @if (alert.url) {
+                <a class="alert-link" [href]="alert.url" target="_blank" rel="noopener noreferrer"
+                  >Mehr Infos</a
+                >
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
 
     <app-info-by-train-category
       [trainCategory]="item().category || 'undefined'"

@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { catchError, of } from 'rxjs';
-import { Api, JourneyEntry, JourneyStop, Via } from '../../api';
+import { Alert, Api, JourneyEntry, JourneyStop, TripDetails, Via } from '../../api';
 import { TrainDisplay } from '../train-display/train-display';
 import { Route } from '../route/route';
 import { InfoByTrainCategory } from '../info-by-train-category/info-by-train-category';
@@ -29,7 +29,8 @@ export class JourneyCard {
   public mode = input<'arrival' | 'departure'>('departure');
 
   public showRoute = signal(false);
-  private loadedStops = signal<Via[] | null>(null);
+  private loadedTrip = signal<TripDetails | null>(null);
+  private loadedStops = computed<Via[] | null>(() => this.loadedTrip()?.stops ?? null);
   private loadedTripId = '';
 
   constructor() {
@@ -72,19 +73,68 @@ export class JourneyCard {
     }
     this.loadedTripId = tripId;
     this.api
-      .getTripStops(tripId)
+      .getTripDetails(tripId)
       .pipe(
         catchError(() => of(null)),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((stops) => {
-        if (stops && stops.length > 0 && this.loadedTripId === tripId) {
-          this.loadedStops.set(stops);
+      .subscribe((details) => {
+        if (details && this.loadedTripId === tripId) {
+          this.loadedTrip.set(details);
         }
       });
   }
 
   public title = computed(() => this.item().line || this.item().category);
+
+  public agencyName = computed(() => this.item().agencyName || this.loadedTrip()?.agencyName || '');
+
+  public alerts = computed<Alert[]>(() => {
+    const merged = [...(this.item().alerts ?? []), ...(this.loadedTrip()?.alerts ?? [])];
+    const seen = new Set<string>();
+    return merged.filter((a) => {
+      const key = `${a.header ?? ''}|${a.description ?? ''}`;
+      if (!key || key === '|' || seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
+  });
+
+  public durationLabel = computed(() => {
+    const item = this.item();
+    const stops = this.loadedStops();
+    const depSource =
+      this.mode() === 'arrival'
+        ? item.origin?.timeSchedule || item.origin?.time
+          ? item.origin
+          : stops?.[0]
+        : item;
+    const arrSource =
+      this.mode() === 'arrival'
+        ? item
+        : item.destination?.timeSchedule || item.destination?.time
+          ? item.destination
+          : stops && stops.length > 0
+            ? stops[stops.length - 1]
+            : undefined;
+    const startRaw = depSource?.timeDelayed ?? depSource?.time ?? depSource?.timeSchedule;
+    const endRaw = arrSource?.timeDelayed ?? arrSource?.time ?? arrSource?.timeSchedule;
+    if (!startRaw || !endRaw) {
+      return '';
+    }
+    const mins = Math.round((new Date(endRaw).getTime() - new Date(startRaw).getTime()) / 60000);
+    if (!Number.isFinite(mins) || mins <= 0) {
+      return '';
+    }
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h === 0) {
+      return `${m} Min.`;
+    }
+    return m === 0 ? `${h} Std.` : `${h} Std. ${m} Min.`;
+  });
 
   public origin = computed(() => this.item().origin?.place ?? '');
 

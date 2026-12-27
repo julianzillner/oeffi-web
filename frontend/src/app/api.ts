@@ -13,8 +13,8 @@ const BUS_MODES = 'BUS,COACH';
 export class Api {
   private http = inject(HttpClient);
   private stationCache = new Map<string, StationsResponse>();
-  private tripCache = new Map<string, Via[]>();
-  private tripInFlight = new Map<string, Observable<Via[]>>();
+  private tripCache = new Map<string, TripDetails>();
+  private tripInFlight = new Map<string, Observable<TripDetails>>();
 
   public getArrivalsByPlace(place: string): Observable<Arrivals> {
     return this.getArrivalsBoard(place).pipe(map((res) => res.data));
@@ -57,6 +57,10 @@ export class Api {
   }
 
   public getTripStops(tripId: string): Observable<Via[]> {
+    return this.getTripDetails(tripId).pipe(map((details) => details.stops));
+  }
+
+  public getTripDetails(tripId: string): Observable<TripDetails> {
     const id = tripId.trim();
     const cached = this.tripCache.get(id);
     if (cached) {
@@ -68,16 +72,20 @@ export class Api {
     }
 
     const params = new HttpParams().set('tripId', id);
-    const req$ = this.http.get<{ stops: Via[] }>('/api/trip', { params }).pipe(
-      map((res) => res.stops ?? []),
-      tap((stops) => {
+    const req$ = this.http.get<TripDetails>('/api/trip', { params }).pipe(
+      map((res) => ({
+        stops: res.stops ?? [],
+        agencyName: res.agencyName,
+        alerts: res.alerts,
+      })),
+      tap((details) => {
         if (this.tripCache.size >= MAX_TRIP_CACHE) {
           const oldestKey = this.tripCache.keys().next().value;
           if (oldestKey !== undefined) {
             this.tripCache.delete(oldestKey);
           }
         }
-        this.tripCache.set(id, stops);
+        this.tripCache.set(id, details);
       }),
       finalize(() => this.tripInFlight.delete(id)),
       shareReplay(1),
@@ -158,6 +166,18 @@ export interface JourneyStop {
   timeDelayed?: string;
 }
 
+export interface Alert {
+  header?: string;
+  description?: string;
+  url?: string;
+}
+
+export interface TripDetails {
+  stops: Via[];
+  agencyName?: string;
+  alerts?: Alert[];
+}
+
 export interface JourneyEntry {
   id: string;
   tripId?: string;
@@ -170,8 +190,11 @@ export interface JourneyEntry {
   line: string;
   category: string;
   mode?: string;
+  agencyName?: string;
   platform?: string;
+  platformSchedule?: string;
   direction?: string;
+  alerts?: Alert[];
   origin?: JourneyStop;
   destination?: JourneyStop;
   via?: Via[];
@@ -186,6 +209,16 @@ export interface Via {
   timeSchedule?: string;
   time?: string;
   timeDelayed?: string;
+  arrivalSchedule?: string;
+  arrival?: string;
+  arrivalDelayed?: string;
+  departureSchedule?: string;
+  departure?: string;
+  departureDelayed?: string;
+  platform?: string;
+  platformSchedule?: string;
+  cancelled?: boolean;
+  alerts?: Alert[];
 }
 
 export interface PopCity {

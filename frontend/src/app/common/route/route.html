@@ -7,19 +7,60 @@
       [class.is-origin]="item.role === 'origin'"
       [class.is-current]="item.role === 'current'"
       [class.is-destination]="item.role === 'destination'"
+      [class.is-cancelled]="item.cancelled"
     >
       <span class="route-time">
-        @if (item.isDelayed) {
-          <span class="time-scheduled-struck">{{ item.scheduledTime }}</span>
-          <span class="time-actual">{{ item.actualTime }}</span>
-        } @else if (item.scheduledTime) {
-          <span>{{ item.scheduledTime }}</span>
+        @for (slot of item.timeSlots; track $index) {
+          <span class="time-entry">
+            @if (slot.kind) {
+              <span class="time-kind">{{ slot.kind }}</span>
+            }
+            <span class="time-values">
+              @if (slot.isDelayed) {
+                <span class="time-scheduled-struck">{{ slot.scheduled }}</span>
+                <span class="time-actual">{{ slot.actual }}</span>
+              } @else {
+                <span>{{ slot.scheduled }}</span>
+              }
+            </span>
+          </span>
         }
       </span>
       <span class="route-track" aria-hidden="true">
         <span class="route-dot"></span>
       </span>
-      <span class="route-place">{{ item.place }}</span>
+      <span class="route-place">
+        <span class="route-place-main">
+          @if (item.role !== 'current' && item.slug) {
+            <a class="route-link" [routerLink]="['/', item.slug]">{{ item.place }}</a>
+          } @else {
+            <span>{{ item.place }}</span>
+          }
+          @if (item.cancelled) {
+            <span class="stop-cancelled">entfällt</span>
+          } @else if (item.dwellMinutes > 0) {
+            <span class="stop-dwell">{{ item.dwellMinutes }} min</span>
+          }
+        </span>
+        @if (item.alerts && item.alerts.length > 0) {
+          <span class="stop-alerts">
+            @for (alert of item.alerts; track $index) {
+              <span class="stop-alert-text">{{ alert.header || alert.description }}</span>
+            }
+          </span>
+        }
+      </span>
+      @if (item.platform) {
+        <span class="route-platform">
+          Gl.
+          @if (item.platformSchedule) {
+            <span class="platform-struck">{{ item.platformSchedule }}</span>
+            <span class="platform-changed">{{ item.platform }}</span>
+          } @else {
+            {{ item.platform }}
+          }
+        </span>
+      }
     </li>
   }
 </ol>

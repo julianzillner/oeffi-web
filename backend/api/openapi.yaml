@@ -190,7 +190,7 @@ paths:
 
   /api/trip:
     get:
-      summary: Vollständiger Fahrtverlauf mit Zwischenhalten und -zeiten
+      summary: Vollständiger Fahrtverlauf mit Zwischenhalten, Ankunfts-/Abfahrtszeiten und Gleisen
       operationId: getTrip
       tags: [Trips]
       parameters:
@@ -366,6 +366,17 @@ components:
           type: string
           format: date-time
 
+    Alert:
+      type: object
+      properties:
+        header:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+          format: uri
+
     ViaStop:
       type: object
       required: [place, role]
@@ -384,6 +395,34 @@ components:
         timeDelayed:
           type: string
           format: date-time
+        arrivalSchedule:
+          type: string
+          format: date-time
+        arrival:
+          type: string
+          format: date-time
+        arrivalDelayed:
+          type: string
+          format: date-time
+        departureSchedule:
+          type: string
+          format: date-time
+        departure:
+          type: string
+          format: date-time
+        departureDelayed:
+          type: string
+          format: date-time
+        platform:
+          type: string
+        platformSchedule:
+          type: string
+        cancelled:
+          type: boolean
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
 
     JourneyEntry:
       type: object
@@ -417,10 +456,19 @@ components:
         mode:
           type: string
           example: REGIONAL_RAIL
+        agencyName:
+          type: string
+          example: DB Fernverkehr AG
         platform:
+          type: string
+        platformSchedule:
           type: string
         direction:
           type: string
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
         origin:
           $ref: '#/components/schemas/JourneyStop'
         destination:
@@ -456,3 +504,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ViaStop'
+        agencyName:
+          type: string
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'

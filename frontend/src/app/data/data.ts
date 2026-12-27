@@ -25,7 +25,7 @@ import { StationSearch } from '../common/station-search/station-search';
 import { ArrivalsTab } from './arrivals/arrivals';
 import { DeparturesTab } from './departures/departures';
 
-const REFRESH_PROMPT_DELAY_MS = 2 * 60 * 1000;
+const REFRESH_PROMPT_DELAY_MS = 5 * 60 * 1000;
 
 @Component({
   imports: [

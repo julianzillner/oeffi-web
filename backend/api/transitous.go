@@ -36,31 +36,56 @@ type JourneyStop struct {
 	TimeDelayed  string `json:"timeDelayed,omitempty"`
 }
 
+type Alert struct {
+	Header      string `json:"header,omitempty"`
+	Description string `json:"description,omitempty"`
+	URL         string `json:"url,omitempty"`
+}
+
+type TripDetails struct {
+	Stops      []ViaStop `json:"stops"`
+	AgencyName string    `json:"agencyName,omitempty"`
+	Alerts     []Alert   `json:"alerts,omitempty"`
+}
+
 type ViaStop struct {
-	Place        string `json:"place"`
-	Role         string `json:"role"`
-	TimeSchedule string `json:"timeSchedule,omitempty"`
-	Time         string `json:"time,omitempty"`
-	TimeDelayed  string `json:"timeDelayed,omitempty"`
+	Place             string  `json:"place"`
+	Role              string  `json:"role"`
+	TimeSchedule      string  `json:"timeSchedule,omitempty"`
+	Time              string  `json:"time,omitempty"`
+	TimeDelayed       string  `json:"timeDelayed,omitempty"`
+	ArrivalSchedule   string  `json:"arrivalSchedule,omitempty"`
+	Arrival           string  `json:"arrival,omitempty"`
+	ArrivalDelayed    string  `json:"arrivalDelayed,omitempty"`
+	DepartureSchedule string  `json:"departureSchedule,omitempty"`
+	Departure         string  `json:"departure,omitempty"`
+	DepartureDelayed  string  `json:"departureDelayed,omitempty"`
+	Platform          string  `json:"platform,omitempty"`
+	PlatformSchedule  string  `json:"platformSchedule,omitempty"`
+	Cancelled         bool    `json:"cancelled,omitempty"`
+	Alerts            []Alert `json:"alerts,omitempty"`
 }
 
 type JourneyEntry struct {
-	ID           string       `json:"id"`
-	TripID       string       `json:"tripId,omitempty"`
-	Place        string       `json:"place,omitempty"`
-	TimeSchedule string       `json:"timeSchedule,omitempty"`
-	Time         string       `json:"time,omitempty"`
-	TimeDelayed  string       `json:"timeDelayed,omitempty"`
-	Cancelled    bool         `json:"cancelled,omitempty"`
-	RealTime     bool         `json:"realTime,omitempty"`
-	Line         string       `json:"line"`
-	Category     string       `json:"category"`
-	Mode         string       `json:"mode,omitempty"`
-	Platform     string       `json:"platform,omitempty"`
-	Direction    string       `json:"direction,omitempty"`
-	Origin       *JourneyStop `json:"origin,omitempty"`
-	Destination  *JourneyStop `json:"destination,omitempty"`
-	Via          []ViaStop    `json:"via,omitempty"`
+	ID               string       `json:"id"`
+	TripID           string       `json:"tripId,omitempty"`
+	Place            string       `json:"place,omitempty"`
+	TimeSchedule     string       `json:"timeSchedule,omitempty"`
+	Time             string       `json:"time,omitempty"`
+	TimeDelayed      string       `json:"timeDelayed,omitempty"`
+	Cancelled        bool         `json:"cancelled,omitempty"`
+	RealTime         bool         `json:"realTime,omitempty"`
+	Line             string       `json:"line"`
+	Category         string       `json:"category"`
+	Mode             string       `json:"mode,omitempty"`
+	AgencyName       string       `json:"agencyName,omitempty"`
+	Platform         string       `json:"platform,omitempty"`
+	PlatformSchedule string       `json:"platformSchedule,omitempty"`
+	Direction        string       `json:"direction,omitempty"`
+	Alerts           []Alert      `json:"alerts,omitempty"`
+	Origin           *JourneyStop `json:"origin,omitempty"`
+	Destination      *JourneyStop `json:"destination,omitempty"`
+	Via              []ViaStop    `json:"via,omitempty"`
 }
 
 var popularStations = []Station{
@@ -75,7 +100,7 @@ var popularStations = []Station{
 }
 
 type cachedTrip struct {
-	stops     []ViaStop
+	details   TripDetails
 	expiresAt time.Time
 }
 
@@ -306,30 +331,39 @@ type motisStoptimesResponse struct {
 	StopTimes []motisStopTime `json:"stopTimes"`
 }
 
+type motisAlert struct {
+	HeaderText      string `json:"headerText"`
+	DescriptionText string `json:"descriptionText"`
+	URL             string `json:"url"`
+}
+
 type motisPlace struct {
-	Name               string `json:"name"`
-	StopID             string `json:"stopId"`
-	Arrival            string `json:"arrival"`
-	Departure          string `json:"departure"`
-	ScheduledArrival   string `json:"scheduledArrival"`
-	ScheduledDeparture string `json:"scheduledDeparture"`
-	Track              string `json:"track"`
-	ScheduledTrack     string `json:"scheduledTrack"`
-	Cancelled          bool   `json:"cancelled"`
+	Name               string       `json:"name"`
+	StopID             string       `json:"stopId"`
+	Arrival            string       `json:"arrival"`
+	Departure          string       `json:"departure"`
+	ScheduledArrival   string       `json:"scheduledArrival"`
+	ScheduledDeparture string       `json:"scheduledDeparture"`
+	Track              string       `json:"track"`
+	ScheduledTrack     string       `json:"scheduledTrack"`
+	Cancelled          bool         `json:"cancelled"`
+	Alerts             []motisAlert `json:"alerts"`
 }
 
 type motisStopTime struct {
-	Place          motisPlace  `json:"place"`
-	Mode           string      `json:"mode"`
-	RealTime       bool        `json:"realTime"`
-	Headsign       string      `json:"headsign"`
-	TripFrom       *motisPlace `json:"tripFrom"`
-	TripTo         *motisPlace `json:"tripTo"`
-	TripID         string      `json:"tripId"`
-	RouteShortName string      `json:"routeShortName"`
-	DisplayName    string      `json:"displayName"`
-	Cancelled      bool        `json:"cancelled"`
-	TripCancelled  bool        `json:"tripCancelled"`
+	Place          motisPlace   `json:"place"`
+	Mode           string       `json:"mode"`
+	RealTime       bool         `json:"realTime"`
+	Headsign       string       `json:"headsign"`
+	AgencyName     string       `json:"agencyName"`
+	TripFrom       *motisPlace  `json:"tripFrom"`
+	TripTo         *motisPlace  `json:"tripTo"`
+	TripID         string       `json:"tripId"`
+	RouteShortName string       `json:"routeShortName"`
+	DisplayName    string       `json:"displayName"`
+	Cancelled      bool         `json:"cancelled"`
+	TripCancelled  bool         `json:"tripCancelled"`
+	Alerts         []motisAlert `json:"alerts"`
 }
 
 func (c *transitousClient) fetchBoard(ctx context.Context, stopID string, arriveBy bool, limit int, mode string) ([]JourneyEntry, string, error) {
@@ -378,15 +412,23 @@ func mapStopTime(st motisStopTime, fallbackPlace string, arriveBy bool, idx int)
 	category := classifyCategory(st.Mode, line)
 
 	var origin *JourneyStop
+	var originVia *ViaStop
 	if st.TripFrom != nil && strings.TrimSpace(st.TripFrom.Name) != "" {
 		origin = mapJourneyStop(st.TripFrom, false, st.RealTime)
+		v := buildViaStop(*st.TripFrom, "", "origin", false, st.RealTime)
+		originVia = &v
 	}
 
 	var dest *JourneyStop
+	var destVia *ViaStop
 	if st.TripTo != nil && strings.TrimSpace(st.TripTo.Name) != "" {
 		dest = mapJourneyStop(st.TripTo, true, st.RealTime)
+		v := buildViaStop(*st.TripTo, "", "destination", true, st.RealTime)
+		destVia = &v
 	} else if strings.TrimSpace(st.Headsign) != "" {
 		dest = &JourneyStop{Place: strings.TrimSpace(st.Headsign)}
+		v := ViaStop{Place: strings.TrimSpace(st.Headsign), Role: "destination"}
+		destVia = &v
 	}
 
 	direction := firstNonEmpty(st.Headsign)
@@ -394,30 +436,45 @@ func mapStopTime(st motisStopTime, fallbackPlace string, arriveBy bool, idx int)
 		direction = dest.Place
 	}
 
-	via := buildVia(origin, currentPlace, currentStop(sched, eff, delayed), dest)
+	currentVia := buildViaStop(st.Place, currentPlace, "current", arriveBy, st.RealTime)
+	via := buildVia(originVia, currentVia, destVia)
 	id := st.TripID
 	if id == "" {
 		id = fmt.Sprintf("%s-%d", stopIDFallback(st.Place.StopID), idx)
 	}
 
+	platform, platformSchedule := resolvePlatform(st.Place.Track, st.Place.ScheduledTrack)
+	alerts := mergeAlerts(mapAlerts(st.Alerts), mapAlerts(st.Place.Alerts))
+
 	return JourneyEntry{
-		ID:           id,
-		TripID:       st.TripID,
-		Place:        currentPlace,
-		TimeSchedule: sched,
-		Time:         firstNonEmpty(eff, sched),
-		TimeDelayed:  delayed,
-		Cancelled:    st.Cancelled || st.TripCancelled || st.Place.Cancelled,
-		RealTime:     st.RealTime,
-		Line:         line,
-		Category:     category,
-		Mode:         st.Mode,
-		Platform:     firstNonEmpty(st.Place.Track, st.Place.ScheduledTrack),
-		Direction:    direction,
-		Origin:       origin,
-		Destination:  dest,
-		Via:          via,
+		ID:               id,
+		TripID:           st.TripID,
+		Place:            currentPlace,
+		TimeSchedule:     sched,
+		Time:             firstNonEmpty(eff, sched),
+		TimeDelayed:      delayed,
+		Cancelled:        st.Cancelled || st.TripCancelled || st.Place.Cancelled,
+		RealTime:         st.RealTime,
+		Line:             line,
+		Category:         category,
+		Mode:             st.Mode,
+		AgencyName:       strings.TrimSpace(st.AgencyName),
+		Platform:         platform,
+		PlatformSchedule: platformSchedule,
+		Direction:        direction,
+		Alerts:           alerts,
+		Origin:           origin,
+		Destination:      dest,
+		Via:              via,
 	}
+}
+
+func mapTimeFields(sched, eff string, realTime bool) (string, string, string) {
+	delayed := ""
+	if realTime && eff != "" && sched != "" && eff != sched {
+		delayed = eff
+	}
+	return sched, firstNonEmpty(eff, sched), delayed
 }
 
 func mapJourneyStop(p *motisPlace, isArrival, realTime bool) *JourneyStop {
@@ -429,41 +486,95 @@ func mapJourneyStop(p *motisPlace, isArrival, realTime bool) *JourneyStop {
 		sched = firstNonEmpty(p.ScheduledDeparture, p.ScheduledArrival)
 		eff = firstNonEmpty(p.Departure, p.Arrival)
 	}
-	delayed := ""
-	if realTime && eff != "" && sched != "" && eff != sched {
-		delayed = eff
-	}
+	sched, t, delayed := mapTimeFields(sched, eff, realTime)
 	return &JourneyStop{
 		Place:        strings.TrimSpace(p.Name),
 		TimeSchedule: sched,
-		Time:         firstNonEmpty(eff, sched),
+		Time:         t,
 		TimeDelayed:  delayed,
 	}
 }
 
-func currentStop(sched, eff, delayed string) *JourneyStop {
-	return &JourneyStop{
-		TimeSchedule: sched,
-		Time:         firstNonEmpty(eff, sched),
-		TimeDelayed:  delayed,
+func resolvePlatform(track, scheduledTrack string) (string, string) {
+	actual := firstNonEmpty(track, scheduledTrack)
+	sched := strings.TrimSpace(scheduledTrack)
+	if sched != "" && actual != "" && sched != actual {
+		return actual, sched
+	}
+	return actual, ""
+}
+
+func mapAlerts(raw []motisAlert) []Alert {
+	if len(raw) == 0 {
+		return nil
+	}
+	out := make([]Alert, 0, len(raw))
+	for _, a := range raw {
+		header := strings.TrimSpace(a.HeaderText)
+		desc := strings.TrimSpace(a.DescriptionText)
+		if header == "" && desc == "" {
+			continue
+		}
+		out = append(out, Alert{
+			Header:      header,
+			Description: desc,
+			URL:         safeHTTPURL(a.URL),
+		})
+	}
+	return mergeAlerts(out)
+}
+
+func mergeAlerts(groups ...[]Alert) []Alert {
+	var out []Alert
+	seen := make(map[string]struct{})
+	for _, group := range groups {
+		for _, a := range group {
+			key := a.Header + "|" + a.Description
+			if _, dup := seen[key]; dup {
+				continue
+			}
+			seen[key] = struct{}{}
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+func buildViaStop(p motisPlace, name, role string, preferArrival, realTime bool) ViaStop {
+	place := firstNonEmpty(name, p.Name)
+	s := mapJourneyStop(&p, preferArrival, realTime)
+	arrSched, arrTime, arrDelayed := mapTimeFields(p.ScheduledArrival, p.Arrival, realTime)
+	depSched, depTime, depDelayed := mapTimeFields(p.ScheduledDeparture, p.Departure, realTime)
+	platform, platformSchedule := resolvePlatform(p.Track, p.ScheduledTrack)
+	return ViaStop{
+		Place:             place,
+		Role:              role,
+		TimeSchedule:      s.TimeSchedule,
+		Time:              s.Time,
+		TimeDelayed:       s.TimeDelayed,
+		ArrivalSchedule:   arrSched,
+		Arrival:           arrTime,
+		ArrivalDelayed:    arrDelayed,
+		DepartureSchedule: depSched,
+		Departure:         depTime,
+		DepartureDelayed:  depDelayed,
+		Platform:          platform,
+		PlatformSchedule:  platformSchedule,
+		Cancelled:         p.Cancelled,
+		Alerts:            mapAlerts(p.Alerts),
 	}
 }
 
-func buildVia(origin *JourneyStop, currentPlace string, current *JourneyStop, dest *JourneyStop) []ViaStop {
+func buildVia(origin *ViaStop, current ViaStop, dest *ViaStop) []ViaStop {
 	var via []ViaStop
-	add := func(place, role string, stop *JourneyStop) {
-		p := strings.TrimSpace(place)
+	add := func(item ViaStop) {
+		p := strings.TrimSpace(item.Place)
 		if p == "" {
 			return
 		}
-		item := ViaStop{Place: p, Role: role}
-		if stop != nil {
-			item.TimeSchedule = stop.TimeSchedule
-			item.Time = stop.Time
-			item.TimeDelayed = stop.TimeDelayed
-		}
+		item.Place = p
 		if len(via) > 0 && strings.EqualFold(via[len(via)-1].Place, p) {
-			if role == "current" {
+			if item.Role == "current" {
 				via[len(via)-1] = item
 			}
 			return
@@ -471,11 +582,11 @@ func buildVia(origin *JourneyStop, currentPlace string, current *JourneyStop, de
 		via = append(via, item)
 	}
 	if origin != nil {
-		add(origin.Place, "origin", origin)
+		add(*origin)
 	}
-	add(currentPlace, "current", current)
+	add(current)
 	if dest != nil {
-		add(dest.Place, "destination", dest)
+		add(*dest)
 	}
 	if len(via) <= 1 {
 		return nil
@@ -489,44 +600,38 @@ type motisTripResponse struct {
 
 type motisTripLeg struct {
 	RealTime          bool         `json:"realTime"`
+	AgencyName        string       `json:"agencyName"`
 	From              motisPlace   `json:"from"`
 	To                motisPlace   `json:"to"`
 	IntermediateStops []motisPlace `json:"intermediateStops"`
+	Alerts            []motisAlert `json:"alerts"`
 }
 
-func (c *transitousClient) fetchTripStops(ctx context.Context, tripID string) ([]ViaStop, error) {
+func (c *transitousClient) fetchTrip(ctx context.Context, tripID string) (TripDetails, error) {
 	now := time.Now()
 	c.mu.RLock()
 	if entry, ok := c.tripCache[tripID]; ok && now.Before(entry.expiresAt) {
 		c.mu.RUnlock()
-		return entry.stops, nil
+		return entry.details, nil
 	}
 	c.mu.RUnlock()
 
 	params := url.Values{"tripId": {tripID}}
 	var resp motisTripResponse
 	if err := c.getJSON(ctx, "/api/v1/trip", params, &resp); err != nil {
-		return nil, err
+		return TripDetails{}, err
 	}
 	if len(resp.Legs) == 0 {
-		return []ViaStop{}, nil
+		return TripDetails{Stops: []ViaStop{}}, nil
 	}
 
 	leg := resp.Legs[0]
 	stops := make([]ViaStop, 0, len(leg.IntermediateStops)+2)
 	appendStop := func(p motisPlace, role string, preferArrival bool) {
-		name := strings.TrimSpace(p.Name)
-		if name == "" {
+		if strings.TrimSpace(p.Name) == "" {
 			return
 		}
-		s := mapJourneyStop(&p, preferArrival, leg.RealTime)
-		stops = append(stops, ViaStop{
-			Place:        name,
-			Role:         role,
-			TimeSchedule: s.TimeSchedule,
-			Time:         s.Time,
-			TimeDelayed:  s.TimeDelayed,
-		})
+		stops = append(stops, buildViaStop(p, "", role, preferArrival, leg.RealTime))
 	}
 
 	appendStop(leg.From, "origin", false)
@@ -535,13 +640,19 @@ func (c *transitousClient) fetchTripStops(ctx context.Context, tripID string) ([
 	}
 	appendStop(leg.To, "destination", true)
 
+	details := TripDetails{
+		Stops:      stops,
+		AgencyName: strings.TrimSpace(leg.AgencyName),
+		Alerts:     mapAlerts(leg.Alerts),
+	}
+
 	c.mu.Lock()
 	if len(c.tripCache) >= maxTripCache {
 		clear(c.tripCache)
 	}
-	c.tripCache[tripID] = cachedTrip{stops: stops, expiresAt: now.Add(tripCacheTTL)}
+	c.tripCache[tripID] = cachedTrip{details: details, expiresAt: now.Add(tripCacheTTL)}
 	c.mu.Unlock()
-	return stops, nil
+	return details, nil
 }
 
 func classifyCategory(mode, line string) string {
