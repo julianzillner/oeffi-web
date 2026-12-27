@@ -1,6 +1,18 @@
+.cities-section {
+  margin: 24px 25px;
+}
+
+.cities-heading {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
 .cities {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }

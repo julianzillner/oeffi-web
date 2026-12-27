@@ -1,8 +1,12 @@
-<mat-card [routerLink]="city.route" class="item-card" appearance="outlined">
-  <mat-card-header>
-    <mat-card-title>
-      {{ city.name }}
-    </mat-card-title>
-  </mat-card-header>
-  <mat-card-content> </mat-card-content>
-</mat-card>
+<a [routerLink]="city.route" class="city-card">
+  <span class="city-icon" aria-hidden="true">
+    <mat-icon>train</mat-icon>
+  </span>
+  <span class="city-info">
+    <span class="city-name">{{ city.name }}</span>
+    @if (city.state) {
+      <span class="city-state">{{ city.state }}</span>
+    }
+  </span>
+  <mat-icon class="city-arrow" aria-hidden="true">arrow_forward</mat-icon>
+</a>

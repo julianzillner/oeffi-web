@@ -41,9 +41,17 @@ paths:
       summary: Beliebte Startseiten-Bahnhöfe
       operationId: getPopularCities
       tags: [Stations]
+      parameters:
+        - name: state
+          in: query
+          description: Optionaler Filter nach Bundesland (z. B. Bayern)
+          required: false
+          schema:
+            type: string
+            example: Bayern
       responses:
         '200':
-          description: Statische Liste beliebter Bahnhöfe
+          description: Kuratierte Liste beliebter Bahnhöfe aus allen 16 Bundesländern
           content:
             application/json:
               schema:
@@ -325,7 +333,7 @@ components:
           example: Berlin
         route:
           type: string
-          example: Berlin-Hbf
+          example: berlin-hbf
 
     Station:
       type: object
