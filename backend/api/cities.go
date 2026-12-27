@@ -2,6 +2,8 @@ package api
 
 import (
 	"net/http"
+	"slices"
+	"strings"
 
 	"github.com/labstack/echo/v5"
 )
@@ -19,7 +21,17 @@ func (s *Server) getPopularCities() echo.HandlerFunc {
 			{Name: "München Hbf", State: "Bayern", Route: "Munchen-Hbf"},
 			{Name: "Hamburg Hbf", State: "Hamburg", Route: "Hamburg-Hbf"},
 			{Name: "Passau Hbf", State: "Bayern", Route: "Passau-Hbf"},
+			{Name: "Köln Hbf", State: "Nordrhein-Westfalen", Route: "Koln-Hbf"},
+			{Name: "Frankfurt(Main)Hbf", State: "Hessen", Route: "Frankfurt-Main-Hbf"},
+			{Name: "Dresden Hbf", State: "Sachsen", Route: "Dresden-Hbf"},
+			{Name: "Stuttgart Hbf", State: "Baden-Württemberg", Route: "Stuttgart-Hbf"},
+			{Name: "Leipzig Hbf", State: "Sachsen", Route: "Leipzig-Hbf"},
+			{Name: "Nürnberg Hbf", State: "Bayern", Route: "Nurnberg-Hbf"},
 		}
+
+		slices.SortFunc(cities, func(a, b PopCity) int {
+			return strings.Compare(a.Name, b.Name)
+		})
 
 		return c.JSON(http.StatusOK, cities)
 	}
