@@ -1,9 +1,49 @@
 .train-line {
+  --line-color: firebrick;
   display: flex;
-  gap: 5px;
-  border-radius: 2px;
+  gap: 6px;
+  border-radius: 6px;
   color: white;
-  padding: 4px;
+  background-color: var(--line-color);
+  padding: 5px 10px;
   justify-content: center;
   align-items: center;
+  font-weight: 500;
+  box-shadow:
+    0 4px 16px color-mix(in srgb, var(--line-color) 48%, transparent),
+    0 1px 0 rgba(255, 255, 255, 0.16) inset;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 6px 22px color-mix(in srgb, var(--line-color) 62%, transparent),
+      0 1px 0 rgba(255, 255, 255, 0.22) inset;
+  }
+}
+
+.line-s {
+  --line-color: #408335;
+}
+
+.line-bus {
+  --line-color: rgb(7, 7, 134);
+}
+
+.line-tram {
+  --line-color: rgb(170, 10, 149);
+}
+
+.line-u {
+  --line-color: rgb(251, 159, 0);
+}
+
+.line-ice {
+  --line-color: #474646;
+}
+
+.line-default {
+  --line-color: firebrick;
 }

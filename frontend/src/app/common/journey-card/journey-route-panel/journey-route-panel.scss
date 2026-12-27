@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+
+.route-section {
+  margin-top: 8px;
+}
+
+.route-toggle {
+  padding-left: 4px;
+  padding-right: 12px;
+}
+
+.route-accent {
+  color: var(--accent-red, #ff6b6b);
+}
+
+.route-chevron {
+  transition: transform 250ms ease;
+
+  &.expanded {
+    transform: rotate(180deg);
+  }
+}
+
+.route-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms ease,
+    opacity 220ms ease;
+
+  &.expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+.route-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+
+  app-route {
+    display: block;
+    padding-top: 4px;
+  }
+}

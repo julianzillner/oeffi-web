@@ -1,0 +1,22 @@
+@if (alerts().length > 0) {
+  <ul class="alerts-list">
+    @for (alert of alerts(); track $index) {
+      <li class="alert-item">
+        <mat-icon class="alert-icon" aria-hidden="true">warning_amber</mat-icon>
+        <div class="alert-body">
+          @if (alert.header) {
+            <strong class="alert-header">{{ alert.header }}</strong>
+          }
+          @if (alert.description) {
+            <span class="alert-desc">{{ alert.description }}</span>
+          }
+          @if (alert.url) {
+            <a class="alert-link" [href]="alert.url" target="_blank" rel="noopener noreferrer"
+              >Mehr Infos</a
+            >
+          }
+        </div>
+      </li>
+    }
+  </ul>
+}

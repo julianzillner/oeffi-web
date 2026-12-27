@@ -1,0 +1,19 @@
+@if (hasTime()) {
+  <div class="time-block">
+    <span class="time-label">{{ label() }}</span>
+    <div class="time">
+      @if (display().delayMinutes > 0) {
+        <div [matTooltip]="delayedTooltip()" class="delayed-time-display">
+          <span class="scheduled-struck">{{ display().scheduled }}</span>
+          <span class="actual">{{ display().actual }}</span>
+          <span class="delay">+{{ display().delayMinutes }} min</span>
+        </div>
+      } @else {
+        <div [matTooltip]="punctualTooltip()" class="punctual-time-display">
+          <span class="scheduled">{{ display().scheduled }}</span>
+          <mat-icon class="live-icon" aria-hidden="true">rss_feed</mat-icon>
+        </div>
+      }
+    </div>
+  </div>
+}

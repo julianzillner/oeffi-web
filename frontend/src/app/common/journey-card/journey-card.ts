@@ -1,23 +1,23 @@
 import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
 import { catchError, of } from 'rxjs';
 import { Alert, Api, JourneyEntry, TripDetails, Via } from '../../api';
-import { TrainDisplay } from '../train-display/train-display';
-import { Route } from '../route/route';
 import { InfoByTrainCategory } from '../info-by-train-category/info-by-train-category';
-import { MatTooltipModule } from '@angular/material/tooltip';
-
-export interface TimeDisplay {
-  scheduled: string;
-  actual: string;
-  delayMinutes: number;
-}
+import { JourneyAlerts } from './journey-alerts/journey-alerts';
+import { JourneyMeta } from './journey-meta/journey-meta';
+import { JourneyRoutePanel } from './journey-route-panel/journey-route-panel';
+import { JourneyTime } from './journey-time/journey-time';
 
 @Component({
-  imports: [MatCardModule, MatButtonModule, MatIconModule, TrainDisplay, Route, InfoByTrainCategory, MatTooltipModule],
+  imports: [
+    MatCardModule,
+    InfoByTrainCategory,
+    JourneyTime,
+    JourneyMeta,
+    JourneyAlerts,
+    JourneyRoutePanel,
+  ],
   selector: 'app-journey-card',
   styleUrl: './journey-card.scss',
   templateUrl: './journey-card.html',
@@ -33,6 +33,31 @@ export class JourneyCard {
   private loadedTrip = signal<TripDetails | null>(null);
   private loadedStops = computed<Via[] | null>(() => this.loadedTrip()?.stops ?? null);
   private loadedTripId = '';
+
+  public headline = computed(() => {
+    const dest = this.destination();
+    if (!dest) {
+      return '';
+    }
+    return this.mode() === 'arrival' && this.origin() ? this.origin() : dest;
+  });
+
+  public title = computed(() => this.item().line || this.item().category);
+
+  public agencyName = computed(() => this.item().agencyName || this.loadedTrip()?.agencyName || '');
+
+  public alerts = computed<Alert[]>(() => {
+    const merged = [...(this.item().alerts ?? []), ...(this.loadedTrip()?.alerts ?? [])];
+    const seen = new Set<string>();
+    return merged.filter((a) => {
+      const key = `${a.header ?? ''}|${a.description ?? ''}`;
+      if (!key || key === '|' || seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
+  });
 
   public via = computed(() => {
     const stops = this.loadedStops() ?? this.item().via ?? [];
@@ -53,6 +78,16 @@ export class JourneyCard {
     }
   }
 
+  private origin = computed(() => this.item().origin?.place ?? '');
+
+  private destination = computed(() => {
+    const item = this.item();
+    if (this.mode() === 'arrival') {
+      return item.destination?.place || item.direction || '';
+    }
+    return item.direction || item.destination?.place || '';
+  });
+
   private ensureStopsLoaded(): void {
     const tripId = this.item().tripId?.trim();
     if (!tripId || !this.api || this.loadedTripId === tripId) {
@@ -70,80 +105,5 @@ export class JourneyCard {
           this.loadedTrip.set(details);
         }
       });
-  }
-
-  public title = computed(() => this.item().line || this.item().category);
-
-  public agencyName = computed(() => this.item().agencyName || this.loadedTrip()?.agencyName || '');
-
-  public alerts = computed<Alert[]>(() => {
-    const merged = [...(this.item().alerts ?? []), ...(this.loadedTrip()?.alerts ?? [])];
-    const seen = new Set<string>();
-    return merged.filter((a) => {
-      const key = `${a.header ?? ''}|${a.description ?? ''}`;
-      if (!key || key === '|' || seen.has(key)) {
-        return false;
-      }
-      seen.add(key);
-      return true;
-    });
-  });
-
-  public origin = computed(() => this.item().origin?.place ?? '');
-
-  public destination = computed(() => {
-    const item = this.item();
-    if (this.mode() === 'arrival') {
-      return item.destination?.place || item.direction || '';
-    }
-    return item.direction || item.destination?.place || '';
-  });
-
-  public timeLabel = computed(() => (this.mode() === 'arrival' ? 'Ankunft' : 'Abfahrt'));
-
-  public primaryTime = computed<TimeDisplay>(() => this.buildTimeDisplay(this.item()));
-
-  public hasTime = computed(() => Boolean(this.primaryTime().scheduled));
-
-  public punctualTooltip = computed(() => {
-    const noun = this.mode() === 'arrival' ? 'Ankunft' : 'Abfahrt';
-    return this.item().realTime
-      ? `Pünktliche ${noun} (Echtzeitdaten)`
-      : `Planmäßige ${noun} (keine Echtzeitdaten)`;
-  });
-
-  public delayedTooltip = computed(() => {
-    const t = this.primaryTime();
-    const noun = this.mode() === 'arrival' ? 'Ankunft' : 'Abfahrt';
-    return `Planmäßige ${noun}: ${t.scheduled} Uhr · Voraussichtlich: ${t.actual} Uhr (+${t.delayMinutes} Min.)`;
-  });
-
-  private buildTimeDisplay(
-    source?: Pick<JourneyEntry, 'timeSchedule' | 'time' | 'timeDelayed'>,
-  ): TimeDisplay {
-    if (!source) {
-      return { scheduled: '', actual: '', delayMinutes: 0 };
-    }
-    const scheduled = this.formatTime(source.timeSchedule ?? source.time);
-    const actual = this.formatTime(source.timeDelayed ?? source.time);
-    const planned = source.timeSchedule;
-    const effective = source.timeDelayed ?? source.time;
-    let delayMinutes = 0;
-    if (planned && effective) {
-      const diff = Math.round((new Date(effective).getTime() - new Date(planned).getTime()) / 60000);
-      delayMinutes = Number.isFinite(diff) && diff > 0 ? diff : 0;
-    }
-    return { scheduled, actual, delayMinutes };
-  }
-
-  private formatTime(value?: string): string {
-    if (!value) {
-      return '';
-    }
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) {
-      return '';
-    }
-    return date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   }
 }

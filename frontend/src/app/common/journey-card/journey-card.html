@@ -1,110 +1,42 @@
 <mat-card class="item-card" appearance="outlined">
   <mat-card-header>
-    @if (destination()) {
+    @if (headline()) {
       <mat-card-subtitle>
-        @if (mode() === 'arrival' && origin()) {
-          <h1>{{ origin() }}</h1>
-        } @else {
-          <h1>{{ destination() }}</h1>
-        }
+        <h1>{{ headline() }}</h1>
       </mat-card-subtitle>
     }
   </mat-card-header>
   <mat-card-content>
-    @if (hasTime()) {
-      <div class="time-block">
-        <span class="time-label">{{ timeLabel() }}</span>
-        <div class="time">
-          @if (primaryTime().delayMinutes > 0) {
-            <div [matTooltip]="delayedTooltip()" class="delayed-time-display">
-              <span class="scheduled-struck">{{ primaryTime().scheduled }}</span>
-              <span class="actual">{{ primaryTime().actual }}</span>
-              <span class="delay">+{{ primaryTime().delayMinutes }} min</span>
-            </div>
-          } @else {
-            <div [matTooltip]="punctualTooltip()" class="punctual-time-display">
-              <span class="scheduled">{{ primaryTime().scheduled }}</span>
-              <mat-icon class="live-icon" aria-hidden="true">rss_feed</mat-icon>
-            </div>
-          }
-        </div>
-      </div>
-    }
+    <app-journey-time
+      [timeSchedule]="item().timeSchedule"
+      [time]="item().time"
+      [timeDelayed]="item().timeDelayed"
+      [realTime]="item().realTime ?? false"
+      [mode]="mode()"
+    ></app-journey-time>
 
-    <div class="train-row">
-      <app-train-display
-        [trainCategory]="item().category || 'undefined'"
-        [trainLine]="title()"
-      ></app-train-display>
-    </div>
+    <app-journey-meta
+      [category]="item().category || 'undefined'"
+      [line]="title()"
+      [agencyName]="agencyName()"
+      [cancelled]="item().cancelled ?? false"
+      [platform]="item().platform"
+      [platformSchedule]="item().platformSchedule"
+    ></app-journey-meta>
 
-    @if (agencyName()) {
-      <span class="agency-name">{{ agencyName() }}</span>
-    }
-    @if (item().cancelled) {
-      <p class="delay">Fällt aus</p>
-    }
-
-    <p class="platform-line">
-      Gleis
-      @if (item().platformSchedule) {
-        <span class="scheduled-struck">{{ item().platformSchedule }}</span>
-        <span class="platform-changed">{{ item().platform }}</span>
-      } @else {
-        {{ item().platform || '–' }}
-      }
-    </p>
-
-    @if (alerts().length > 0) {
-      <ul class="alerts-list">
-        @for (alert of alerts(); track $index) {
-          <li class="alert-item">
-            <mat-icon class="alert-icon" aria-hidden="true">warning_amber</mat-icon>
-            <div class="alert-body">
-              @if (alert.header) {
-                <strong class="alert-header">{{ alert.header }}</strong>
-              }
-              @if (alert.description) {
-                <span class="alert-desc">{{ alert.description }}</span>
-              }
-              @if (alert.url) {
-                <a class="alert-link" [href]="alert.url" target="_blank" rel="noopener noreferrer"
-                  >Mehr Infos</a
-                >
-              }
-            </div>
-          </li>
-        }
-      </ul>
-    }
+    <app-journey-alerts [alerts]="alerts()"></app-journey-alerts>
 
     <app-info-by-train-category
       [trainCategory]="item().category || 'undefined'"
     ></app-info-by-train-category>
 
     @if (via().length > 0) {
-      <div class="route-section">
-        <button
-          mat-button
-          type="button"
-          class="route-toggle"
-          [attr.aria-expanded]="showRoute()"
-          (click)="toggleRoute()"
-        >
-          <mat-icon class="route-chevron route-accent" [class.expanded]="showRoute()"
-            >expand_more</mat-icon
-          >
-          <span class="route-accent">{{
-            showRoute() ? 'Streckenverlauf ausblenden' : 'Streckenverlauf anzeigen'
-          }}</span>
-        </button>
-
-        <div class="route-panel" [class.expanded]="showRoute()">
-          <div class="route-panel-inner">
-            <app-route [via]="via()" [mode]="mode()"></app-route>
-          </div>
-        </div>
-      </div>
+      <app-journey-route-panel
+        [via]="via()"
+        [mode]="mode()"
+        [expanded]="showRoute()"
+        (toggled)="toggleRoute()"
+      ></app-journey-route-panel>
     }
   </mat-card-content>
 </mat-card>
