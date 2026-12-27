@@ -27,7 +27,18 @@
     >
       @for (station of options(); track station.id) {
         <mat-option [value]="station">
-          <span>{{ station.name }}</span>
+          <div class="station-option">
+            <span class="station-name">{{ station.name }}</span>
+            @if (station.region || station.country) {
+              <span class="station-location">
+                @if (station.region && station.country) {
+                  {{ station.region }}, {{ station.country }}
+                } @else {
+                  {{ station.region || station.country }}
+                }
+              </span>
+            }
+          </div>
         </mat-option>
       } @empty {
         @if (hasSearched() && !isLoading()) {

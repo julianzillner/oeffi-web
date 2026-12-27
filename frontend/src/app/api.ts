@@ -145,6 +145,8 @@ export interface Station {
   slug: string;
   name: string;
   id: string;
+  region?: string;
+  country?: string;
 }
 
 export interface StationsResponse {

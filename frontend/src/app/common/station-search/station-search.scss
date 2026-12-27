@@ -14,3 +14,19 @@
 .search-error {
   color: var(--mat-sys-error, #b3261e);
 }
+
+.station-option {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  padding: 4px 0;
+}
+
+.station-name {
+  font-size: 0.95rem;
+}
+
+.station-location {
+  font-size: 0.78rem;
+  color: var(--mat-sys-on-surface-variant);
+}

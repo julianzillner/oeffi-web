@@ -24,9 +24,11 @@ const (
 )
 
 type Station struct {
-	Slug string `json:"slug"`
-	Name string `json:"name"`
-	ID   string `json:"id"`
+	Slug    string `json:"slug"`
+	Name    string `json:"name"`
+	ID      string `json:"id"`
+	Region  string `json:"region,omitempty"`
+	Country string `json:"country,omitempty"`
 }
 
 type JourneyStop struct {
@@ -89,14 +91,14 @@ type JourneyEntry struct {
 }
 
 var popularStations = []Station{
-	{Slug: "berlin-hbf", Name: "Berlin Hbf", ID: "berlin-hbf"},
-	{Slug: "munchen-hbf", Name: "München Hbf", ID: "munchen-hbf"},
-	{Slug: "hamburg-hbf", Name: "Hamburg Hbf", ID: "hamburg-hbf"},
-	{Slug: "passau-hbf", Name: "Passau Hbf", ID: "passau-hbf"},
-	{Slug: "frankfurt-main-hbf", Name: "Frankfurt (Main) Hbf", ID: "frankfurt-main-hbf"},
-	{Slug: "koln-hbf", Name: "Köln Hbf", ID: "koln-hbf"},
-	{Slug: "stuttgart-hbf", Name: "Stuttgart Hbf", ID: "stuttgart-hbf"},
-	{Slug: "nurnberg-hbf", Name: "Nürnberg Hbf", ID: "nurnberg-hbf"},
+	{Slug: "berlin-hbf", Name: "Berlin Hbf", ID: "berlin-hbf", Region: "Berlin", Country: "Deutschland"},
+	{Slug: "munchen-hbf", Name: "München Hbf", ID: "munchen-hbf", Region: "Bayern", Country: "Deutschland"},
+	{Slug: "hamburg-hbf", Name: "Hamburg Hbf", ID: "hamburg-hbf", Region: "Hamburg", Country: "Deutschland"},
+	{Slug: "passau-hbf", Name: "Passau Hbf", ID: "passau-hbf", Region: "Bayern", Country: "Deutschland"},
+	{Slug: "frankfurt-main-hbf", Name: "Frankfurt (Main) Hbf", ID: "frankfurt-main-hbf", Region: "Hessen", Country: "Deutschland"},
+	{Slug: "koln-hbf", Name: "Köln Hbf", ID: "koln-hbf", Region: "Nordrhein-Westfalen", Country: "Deutschland"},
+	{Slug: "stuttgart-hbf", Name: "Stuttgart Hbf", ID: "stuttgart-hbf", Region: "Baden-Württemberg", Country: "Deutschland"},
+	{Slug: "nurnberg-hbf", Name: "Nürnberg Hbf", ID: "nurnberg-hbf", Region: "Bayern", Country: "Deutschland"},
 }
 
 type cachedTrip struct {
@@ -159,13 +161,72 @@ func (c *transitousClient) getJSON(ctx context.Context, path string, query url.V
 	return json.Unmarshal(body, out)
 }
 
+type motisArea struct {
+	Name       string  `json:"name"`
+	AdminLevel float64 `json:"adminLevel"`
+}
+
 type motisMatch struct {
-	ID         string   `json:"id"`
-	Name       string   `json:"name"`
-	Type       string   `json:"type"`
-	Country    string   `json:"country"`
-	Importance float64  `json:"importance"`
-	Modes      []string `json:"modes"`
+	ID         string      `json:"id"`
+	Name       string      `json:"name"`
+	Type       string      `json:"type"`
+	Country    string      `json:"country"`
+	Areas      []motisArea `json:"areas"`
+	Importance float64     `json:"importance"`
+	Modes      []string    `json:"modes"`
+}
+
+var countryNames = map[string]string{
+	"DE": "Deutschland",
+	"AT": "Österreich",
+	"CH": "Schweiz",
+	"FR": "Frankreich",
+	"NL": "Niederlande",
+	"BE": "Belgien",
+	"LU": "Luxemburg",
+	"CZ": "Tschechien",
+	"PL": "Polen",
+	"DK": "Dänemark",
+	"IT": "Italien",
+	"ES": "Spanien",
+	"GB": "Großbritannien",
+}
+
+func extractLocation(m motisMatch) (region, country string) {
+	for _, a := range m.Areas {
+		name := strings.TrimSpace(a.Name)
+		if name == "" {
+			continue
+		}
+		switch int(a.AdminLevel) {
+		case 2:
+			if country == "" {
+				country = name
+			}
+		case 4:
+			if region == "" {
+				region = name
+			}
+		}
+	}
+	if region == "" {
+		for _, a := range m.Areas {
+			lvl := int(a.AdminLevel)
+			if (lvl == 5 || lvl == 6) && strings.TrimSpace(a.Name) != "" {
+				region = strings.TrimSpace(a.Name)
+				break
+			}
+		}
+	}
+	if country == "" {
+		code := strings.ToUpper(strings.TrimSpace(m.Country))
+		if full, ok := countryNames[code]; ok {
+			country = full
+		} else {
+			country = code
+		}
+	}
+	return region, country
 }
 
 func (c *transitousClient) searchStations(ctx context.Context, query string, limit int) ([]Station, error) {
@@ -237,24 +298,58 @@ func (c *transitousClient) searchStations(ctx context.Context, query string, lim
 
 	results := make([]Station, 0, limit)
 	seen := make(map[string]struct{}, limit)
+	seenSlugs := make(map[string]struct{}, limit)
 	for _, rm := range rankedMatches {
-		key := normalizeKey(rm.match.Name)
+		region, country := extractLocation(rm.match)
+		key := normalizeKey(rm.match.Name) + "|" + normalizeKey(region) + "|" + normalizeKey(country)
 		if _, dup := seen[key]; dup {
 			continue
 		}
 		seen[key] = struct{}{}
-		st := Station{
-			Slug: slugify(rm.match.Name),
-			Name: strings.TrimSpace(rm.match.Name),
-			ID:   strings.TrimSpace(rm.match.ID),
+		name := strings.TrimSpace(rm.match.Name)
+		slug := slugify(name)
+		if _, slugDup := seenSlugs[slug]; slugDup {
+			extra := firstNonEmpty(region, country)
+			if extra != "" {
+				slug = slugify(name + " " + extra)
+			}
 		}
-		c.rememberStation(st)
+		_, slugAlreadyUsed := seenSlugs[slug]
+		seenSlugs[slug] = struct{}{}
+		st := Station{
+			Slug:    slug,
+			Name:    name,
+			ID:      strings.TrimSpace(rm.match.ID),
+			Region:  region,
+			Country: country,
+		}
+		if slugAlreadyUsed {
+			c.rememberStation(st)
+		} else {
+			c.rememberStationBySlugFirst(st)
+		}
 		results = append(results, st)
 		if len(results) >= limit {
 			break
 		}
 	}
 	return results, nil
+}
+
+func (c *transitousClient) rememberStationBySlugFirst(st Station) {
+	c.mu.Lock()
+	if len(c.cache) >= maxStationCache {
+		clear(c.cache)
+	}
+	if key := normalizeKey(st.Slug); key != "" {
+		c.cache[key] = st
+	}
+	if key := normalizeKey(st.Name); key != "" {
+		if _, exists := c.cache[key]; !exists {
+			c.cache[key] = st
+		}
+	}
+	c.mu.Unlock()
 }
 
 func (c *transitousClient) rememberStation(st Station, extraKeys ...string) {

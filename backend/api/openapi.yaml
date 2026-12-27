@@ -340,6 +340,12 @@ components:
         id:
           type: string
           example: at-Railway-Current-Reference-Data-2027_de:09262:156:1:1
+        region:
+          type: string
+          example: Bayern
+        country:
+          type: string
+          example: Deutschland
 
     StationsResponse:
       type: object
