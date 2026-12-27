@@ -1,15 +1,17 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
+
+:root {
+  --accent-red: #ff6b6b;
+  --app-bg: #0f1115;
+  --app-card-bg: #171b22;
+}
 
 html {
   height: 100%;
   @include mat.theme(
     (
       color: (
+        theme-type: dark,
         primary: mat.$azure-palette,
         tertiary: mat.$blue-palette,
       ),
@@ -20,20 +22,22 @@ html {
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
+  color-scheme: dark;
 
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
+  background-color: var(--app-bg);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 132, 255, 0.14), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(255, 107, 107, 0.08), transparent);
+  background-attachment: fixed;
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
 
-  // Reset the user agent margin.
   margin: 0;
-  height: 100%;
+  min-height: 100%;
 }
-/* You can add global styles to this file, and also import other style files */
+
+.mat-mdc-card {
+  --mdc-outlined-card-container-color: var(--app-card-bg);
+  --mdc-outlined-card-outline-color: rgba(255, 255, 255, 0.08);
+  --mdc-elevated-card-container-color: var(--app-card-bg);
+}

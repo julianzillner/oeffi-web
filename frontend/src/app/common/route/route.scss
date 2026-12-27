@@ -56,12 +56,12 @@
 }
 
 .time-actual {
-  color: firebrick;
+  color: var(--accent-red, #ff6b6b);
   font-weight: 600;
 }
 
 .route-stop.is-current .route-time {
-  color: firebrick;
+  color: var(--accent-red, #ff6b6b);
   font-weight: 600;
 }
 
@@ -105,7 +105,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: var(--mat-sys-surface);
+  background-color: var(--app-card-bg, var(--mat-sys-surface));
   border: 2px solid var(--mat-sys-outline);
   box-sizing: border-box;
 }
@@ -114,7 +114,7 @@
   width: 12px;
   height: 12px;
   border: 3px solid var(--mat-sys-on-surface-variant);
-  background-color: var(--mat-sys-surface);
+  background-color: var(--app-card-bg, var(--mat-sys-surface));
 }
 
 .route-stop.is-destination .route-dot,
@@ -128,9 +128,9 @@
 .route-stop.is-current .route-dot {
   width: 12px;
   height: 12px;
-  border: 2px solid firebrick;
-  background-color: firebrick;
-  box-shadow: 0 0 0 3px color-mix(in srgb, firebrick 20%, transparent);
+  border: 2px solid var(--accent-red, #ff6b6b);
+  background-color: var(--accent-red, #ff6b6b);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-red, #ff6b6b) 25%, transparent);
 }
 
 .route-place {
@@ -229,5 +229,5 @@
 .route-stop.is-current .route-place,
 .route-stop.is-current .route-platform {
   font-weight: 600;
-  color: firebrick;
+  color: var(--accent-red, #ff6b6b);
 }

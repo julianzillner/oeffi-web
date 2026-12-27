@@ -112,7 +112,7 @@
 }
 
 .alert-link {
-  color: firebrick;
+  color: var(--accent-red, #ff6b6b);
   font-size: 0.78rem;
   width: fit-content;
 }
@@ -150,9 +150,13 @@
 }
 
 .on-time {
-  color: #2e7d32;
+  color: #66bb6a;
   font-weight: 500;
   font-size: 0.9rem;
+}
+
+.route-accent {
+  color: var(--accent-red, #ff6b6b);
 }
 
 .route-section {

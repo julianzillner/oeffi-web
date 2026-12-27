@@ -127,10 +127,10 @@
           [attr.aria-expanded]="showRoute()"
           (click)="toggleRoute()"
         >
-          <mat-icon style="color: firebrick" class="route-chevron" [class.expanded]="showRoute()"
+          <mat-icon class="route-chevron route-accent" [class.expanded]="showRoute()"
             >expand_more</mat-icon
           >
-          <span style="color: firebrick">{{
+          <span class="route-accent">{{
             showRoute() ? 'Streckenverlauf ausblenden' : 'Streckenverlauf anzeigen'
           }}</span>
         </button>
