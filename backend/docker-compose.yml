@@ -10,6 +10,6 @@ services:
       FRONTEND_DIR: "/app/frontend"
       TRANSITOUS_BASE_URL: "https://api.transitous.org"
       TRANSITOUS_USER_AGENT: "Oeffi-Web/1.0 (https://github.com/julianzillner/oeffi-Web)"
-      SITE_OWNER: ""
-      IMPRESSUM_URL: ""
+      SITE_OWNER: "${SITE_OWNER:-}"
+      IMPRESSUM_URL: "${IMPRESSUM_URL:-}"
     restart: unless-stopped
