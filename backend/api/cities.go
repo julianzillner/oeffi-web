@@ -27,6 +27,12 @@ func (s *Server) getPopularCities() echo.HandlerFunc {
 			{Name: "Stuttgart Hbf", State: "Baden-Württemberg", Route: "Stuttgart-Hbf"},
 			{Name: "Leipzig Hbf", State: "Sachsen", Route: "Leipzig-Hbf"},
 			{Name: "Nürnberg Hbf", State: "Bayern", Route: "Nurnberg-Hbf"},
+			{Name: "Düsseldorf Hbf", State: "Nordrhein-Westfalen", Route: "Dusseldorf-Hbf"},
+			{Name: "Bremen Hbf", State: "Bremen", Route: "Bremen-Hbf"},
+			{Name: "Hannover Hbf", State: "Niedersachsen", Route: "Hannover-Hbf"},
+			{Name: "Dortmund Hbf", State: "Nordrhein-Westfalen", Route: "Dortmund-Hbf"},
+			{Name: "Essen Hbf", State: "Nordrhein-Westfalen", Route: "Essen-Hbf"},
+			{Name: "Rostock Hbf", State: "Mecklenburg-Vorpommern", Route: "Rostock-Hbf"},
 		}
 
 		slices.SortFunc(cities, func(a, b PopCity) int {
