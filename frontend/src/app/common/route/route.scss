@@ -199,6 +199,17 @@
   white-space: nowrap;
 }
 
+.stop-ondemand {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #ffd54f;
+  background-color: rgba(255, 213, 79, 0.12);
+  border: 1px solid rgba(255, 213, 79, 0.28);
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
 .stop-cancelled {
   font-size: 0.72rem;
   color: var(--mat-sys-error);

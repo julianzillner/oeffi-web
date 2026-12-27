@@ -65,6 +65,7 @@ type ViaStop struct {
 	Platform          string  `json:"platform,omitempty"`
 	PlatformSchedule  string  `json:"platformSchedule,omitempty"`
 	Cancelled         bool    `json:"cancelled,omitempty"`
+	OnDemand          bool    `json:"onDemand,omitempty"`
 	Alerts            []Alert `json:"alerts,omitempty"`
 }
 
@@ -77,6 +78,7 @@ type JourneyEntry struct {
 	TimeDelayed      string       `json:"timeDelayed,omitempty"`
 	Cancelled        bool         `json:"cancelled,omitempty"`
 	RealTime         bool         `json:"realTime,omitempty"`
+	OnDemand         bool         `json:"onDemand,omitempty"`
 	Line             string       `json:"line"`
 	Category         string       `json:"category"`
 	Mode             string       `json:"mode,omitempty"`
@@ -441,6 +443,8 @@ type motisPlace struct {
 	ScheduledDeparture string       `json:"scheduledDeparture"`
 	Track              string       `json:"track"`
 	ScheduledTrack     string       `json:"scheduledTrack"`
+	PickupType         string       `json:"pickupType"`
+	DropOffType        string       `json:"dropOffType"`
 	Cancelled          bool         `json:"cancelled"`
 	Alerts             []motisAlert `json:"alerts"`
 }
@@ -634,6 +638,7 @@ func mapStopTime(st motisStopTime, fallbackPlace string, arriveBy bool, idx int)
 
 	platform, platformSchedule := resolvePlatform(st.Place.Track, st.Place.ScheduledTrack)
 	alerts := mergeAlerts(mapAlerts(st.Alerts), mapAlerts(st.Place.Alerts))
+	onDemand := detectOnDemand(st.Mode, st.Place.PickupType, st.Place.DropOffType, []string{line, st.DisplayName, st.RouteShortName}, alerts)
 
 	return JourneyEntry{
 		ID:               id,
@@ -644,6 +649,7 @@ func mapStopTime(st motisStopTime, fallbackPlace string, arriveBy bool, idx int)
 		TimeDelayed:      delayed,
 		Cancelled:        st.Cancelled || st.TripCancelled || st.Place.Cancelled,
 		RealTime:         st.RealTime,
+		OnDemand:         onDemand,
 		Line:             line,
 		Category:         category,
 		Mode:             st.Mode,
@@ -729,12 +735,70 @@ func mergeAlerts(groups ...[]Alert) []Alert {
 	return out
 }
 
+var onDemandPhrases = []string{
+	"rufbus", "ruf-bus", "ruftaxi", "anrufsammeltaxi", "anruf-sammeltaxi",
+	"anruftaxi", "anruflinientaxi", "anruf-linientaxi", "bedarfsbus",
+	"bedarfsverkehr", "bedarfshalt", "on-demand", "ondemand", "alita",
+	"flexbus", "vorherige anmeldung", "telefonische anmeldung",
+	"nur auf anruf", "nur nach anmeldung",
+}
+
+var onDemandLineTokens = map[string]struct{}{
+	"ast":  {},
+	"rbus": {},
+	"alt":  {},
+}
+
+func isOnDemandType(raw string) bool {
+	upper := strings.ToUpper(strings.TrimSpace(raw))
+	return upper == "PHONE" || upper == "COORDINATE_WITH_DRIVER" || upper == "2" || upper == "3" ||
+		strings.Contains(upper, "PHONE") || strings.Contains(upper, "DRIVER")
+}
+
+func detectOnDemand(mode, pickupType, dropOffType string, lineTexts []string, alerts []Alert) bool {
+	upperMode := strings.ToUpper(strings.TrimSpace(mode))
+	if upperMode == "FLEX" || upperMode == "DRT" || upperMode == "ODP" {
+		return true
+	}
+	if isOnDemandType(pickupType) || isOnDemandType(dropOffType) {
+		return true
+	}
+	for _, raw := range lineTexts {
+		lower := strings.ToLower(strings.TrimSpace(raw))
+		if lower == "" {
+			continue
+		}
+		for _, phrase := range onDemandPhrases {
+			if strings.Contains(lower, phrase) {
+				return true
+			}
+		}
+		for _, tok := range strings.FieldsFunc(lower, func(r rune) bool {
+			return (r < 'a' || r > 'z') && (r < '0' || r > '9')
+		}) {
+			if _, ok := onDemandLineTokens[tok]; ok {
+				return true
+			}
+		}
+	}
+	for _, a := range alerts {
+		combined := strings.ToLower(a.Header + " " + a.Description)
+		for _, phrase := range onDemandPhrases {
+			if strings.Contains(combined, phrase) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func buildViaStop(p motisPlace, name, role string, preferArrival, realTime bool) ViaStop {
 	place := firstNonEmpty(name, p.Name)
 	s := mapJourneyStop(&p, preferArrival, realTime)
 	arrSched, arrTime, arrDelayed := mapTimeFields(p.ScheduledArrival, p.Arrival, realTime)
 	depSched, depTime, depDelayed := mapTimeFields(p.ScheduledDeparture, p.Departure, realTime)
 	platform, platformSchedule := resolvePlatform(p.Track, p.ScheduledTrack)
+	alerts := mapAlerts(p.Alerts)
 	return ViaStop{
 		Place:             place,
 		Role:              role,
@@ -750,7 +814,8 @@ func buildViaStop(p motisPlace, name, role string, preferArrival, realTime bool)
 		Platform:          platform,
 		PlatformSchedule:  platformSchedule,
 		Cancelled:         p.Cancelled,
-		Alerts:            mapAlerts(p.Alerts),
+		OnDemand:          detectOnDemand("", p.PickupType, p.DropOffType, nil, alerts),
+		Alerts:            alerts,
 	}
 }
 

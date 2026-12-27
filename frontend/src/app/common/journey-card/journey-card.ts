@@ -56,6 +56,10 @@ export class JourneyCard {
 
   public agencyName = computed(() => this.item().agencyName || this.loadedTrip()?.agencyName || '');
 
+  public isOnDemand = computed(() =>
+    Boolean(this.item().onDemand || this.via().some((s) => s.onDemand)),
+  );
+
   public alerts = computed<Alert[]>(() => {
     const merged = [...(this.item().alerts ?? []), ...(this.loadedTrip()?.alerts ?? [])];
     const seen = new Set<string>();

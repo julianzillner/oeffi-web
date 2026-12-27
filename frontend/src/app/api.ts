@@ -189,6 +189,7 @@ export interface JourneyEntry {
   timeDelayed?: string;
   cancelled?: boolean;
   realTime?: boolean;
+  onDemand?: boolean;
   line: string;
   category: string;
   mode?: string;
@@ -220,6 +221,7 @@ export interface Via {
   platform?: string;
   platformSchedule?: string;
   cancelled?: boolean;
+  onDemand?: boolean;
   alerts?: Alert[];
 }
 

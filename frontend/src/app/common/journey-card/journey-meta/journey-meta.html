@@ -2,6 +2,13 @@
   <app-train-display [trainCategory]="category()" [trainLine]="line()"></app-train-display>
 </div>
 
+@if (onDemand()) {
+  <span class="on-demand-badge">
+    <mat-icon aria-hidden="true">phone_in_talk</mat-icon>
+    <span>Rufbus · Anmeldung erforderlich</span>
+  </span>
+}
+
 @if (cancelled()) {
   <p class="cancelled">Fällt aus</p>
 }

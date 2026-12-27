@@ -433,6 +433,8 @@ components:
           type: string
         cancelled:
           type: boolean
+        onDemand:
+          type: boolean
         alerts:
           type: array
           items:
@@ -460,6 +462,8 @@ components:
         cancelled:
           type: boolean
         realTime:
+          type: boolean
+        onDemand:
           type: boolean
         line:
           type: string

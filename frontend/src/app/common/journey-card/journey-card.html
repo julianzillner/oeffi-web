@@ -30,6 +30,7 @@
           [category]="item().category || 'undefined'"
           [line]="title()"
           [cancelled]="item().cancelled ?? false"
+          [onDemand]="isOnDemand()"
         ></app-journey-meta>
 
         <app-journey-alerts [alerts]="alerts()"></app-journey-alerts>
@@ -105,13 +106,23 @@
             </div>
           }
 
+          @if (isOnDemand()) {
+            <div class="info-row info-row-ondemand">
+              <mat-icon aria-hidden="true">phone_in_talk</mat-icon>
+              <div class="info-row-text">
+                <span class="info-row-label">Beförderungsart</span>
+                <span class="info-row-value">Rufbus / Bedarfsverkehr – Anmeldung erforderlich</span>
+              </div>
+            </div>
+          }
+
           @if (hasCategoryInfo()) {
             <app-info-by-train-category
               [trainCategory]="item().category || 'undefined'"
             ></app-info-by-train-category>
           }
 
-          @if (!agencyName() && !hasCategoryInfo()) {
+          @if (!agencyName() && !isOnDemand() && !hasCategoryInfo()) {
             <p class="info-empty">Keine weiteren Informationen verfügbar.</p>
           }
         </div>

@@ -45,8 +45,13 @@
           }
           @if (item.cancelled) {
             <span class="stop-cancelled">entfällt</span>
-          } @else if (item.dwellMinutes > 0) {
-            <span class="stop-dwell">{{ item.dwellMinutes }} min</span>
+          } @else {
+            @if (item.dwellMinutes > 0) {
+              <span class="stop-dwell">{{ item.dwellMinutes }} min</span>
+            }
+            @if (item.onDemand) {
+              <span class="stop-ondemand">Bedarf</span>
+            }
           }
         </span>
         @if (item.alerts && item.alerts.length > 0) {
