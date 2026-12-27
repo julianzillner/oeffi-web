@@ -8,6 +8,7 @@ import { Alert, Api, JourneyEntry, TripDetails, Via } from '../../api';
 import { TrainDisplay } from '../train-display/train-display';
 import { Route } from '../route/route';
 import { InfoByTrainCategory } from '../info-by-train-category/info-by-train-category';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 export interface TimeDisplay {
   scheduled: string;
@@ -16,7 +17,7 @@ export interface TimeDisplay {
 }
 
 @Component({
-  imports: [MatCardModule, MatButtonModule, MatIconModule, TrainDisplay, Route, InfoByTrainCategory],
+  imports: [MatCardModule, MatButtonModule, MatIconModule, TrainDisplay, Route, InfoByTrainCategory, MatTooltipModule],
   selector: 'app-journey-card',
   styleUrl: './journey-card.scss',
   templateUrl: './journey-card.html',
@@ -103,6 +104,19 @@ export class JourneyCard {
   public primaryTime = computed<TimeDisplay>(() => this.buildTimeDisplay(this.item()));
 
   public hasTime = computed(() => Boolean(this.primaryTime().scheduled));
+
+  public punctualTooltip = computed(() => {
+    const noun = this.mode() === 'arrival' ? 'Ankunft' : 'Abfahrt';
+    return this.item().realTime
+      ? `Pünktliche ${noun} (Echtzeitdaten)`
+      : `Planmäßige ${noun} (keine Echtzeitdaten)`;
+  });
+
+  public delayedTooltip = computed(() => {
+    const t = this.primaryTime();
+    const noun = this.mode() === 'arrival' ? 'Ankunft' : 'Abfahrt';
+    return `Planmäßige ${noun}: ${t.scheduled} Uhr · Voraussichtlich: ${t.actual} Uhr (+${t.delayMinutes} Min.)`;
+  });
 
   private buildTimeDisplay(
     source?: Pick<JourneyEntry, 'timeSchedule' | 'time' | 'timeDelayed'>,

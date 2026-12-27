@@ -1,7 +1,7 @@
 @switch (trainCategory()) {
   @case ('S') {
     <div style="background-color: #408335" class="train-line">
-      <mat-icon>train</mat-icon>
+      <mat-icon>directions_subway</mat-icon>
       {{ trainLine() }}
     </div>
   }
@@ -9,6 +9,20 @@
   @case ('Bus') {
     <div style="background-color: rgb(7, 7, 134)" class="train-line">
       <mat-icon>directions_bus</mat-icon>
+      {{ trainLine() }}
+    </div>
+  }
+
+  @case ('Tram') {
+    <div style="background-color: rgb(170, 10, 149)" class="train-line">
+      <mat-icon>tram</mat-icon>
+      {{ trainLine() }}
+    </div>
+  }
+
+  @case ('U') {
+    <div style="background-color: rgb(251, 159, 0)" class="train-line">
+      <mat-icon>subway</mat-icon>
       {{ trainLine() }}
     </div>
   }

@@ -367,9 +367,16 @@ type motisStopTime struct {
 }
 
 func (c *transitousClient) fetchBoard(ctx context.Context, stopID string, arriveBy bool, limit int, mode string) ([]JourneyEntry, string, error) {
+	fetchLimit := limit
+	if limit > 0 {
+		fetchLimit = limit * 2
+		if fetchLimit > 100 {
+			fetchLimit = 100
+		}
+	}
 	params := url.Values{
 		"stopId":    {stopID},
-		"n":         {strconv.Itoa(limit)},
+		"n":         {strconv.Itoa(fetchLimit)},
 		"arriveBy":  {strconv.FormatBool(arriveBy)},
 		"time":      {time.Now().UTC().Format(time.RFC3339)},
 		"direction": {"LATER"},
@@ -387,10 +394,97 @@ func (c *transitousClient) fetchBoard(ctx context.Context, stopID string, arrive
 	for i, st := range resp.StopTimes {
 		entries = append(entries, mapStopTime(st, resp.Place.Name, arriveBy, i))
 	}
+	entries = deduplicateEntries(entries, arriveBy)
 	if limit > 0 && len(entries) > limit {
 		entries = entries[:limit]
 	}
 	return entries, strings.TrimSpace(resp.Place.Name), nil
+}
+
+func deduplicateEntries(entries []JourneyEntry, arriveBy bool) []JourneyEntry {
+	out := make([]JourneyEntry, 0, len(entries))
+	indexByKey := make(map[string]int, len(entries))
+	for _, e := range entries {
+		key := entryDedupKey(e, arriveBy)
+		if key == "" {
+			out = append(out, e)
+			continue
+		}
+		if idx, exists := indexByKey[key]; exists {
+			if entryQualityScore(e) > entryQualityScore(out[idx]) {
+				out[idx] = e
+			}
+			continue
+		}
+		indexByKey[key] = len(out)
+		out = append(out, e)
+	}
+	return out
+}
+
+func entryDedupKey(e JourneyEntry, arriveBy bool) string {
+	line := strings.Join(strings.Fields(strings.ToUpper(e.Line)), "")
+	sched := normalizeMinute(firstNonEmpty(e.TimeSchedule, e.Time))
+	if line == "" || sched == "" {
+		return ""
+	}
+	var endpoint string
+	if arriveBy && e.Origin != nil {
+		endpoint = e.Origin.Place
+	} else {
+		endpoint = e.Direction
+		if endpoint == "" && e.Destination != nil {
+			endpoint = e.Destination.Place
+		}
+	}
+	return line + "|" + sched + "|" + normalizeKey(endpoint)
+}
+
+func normalizeMinute(raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
+	t, err := time.Parse(time.RFC3339, s)
+	if err != nil {
+		return s
+	}
+	return t.UTC().Format("2006-01-02T15:04")
+}
+
+func entryQualityScore(e JourneyEntry) int {
+	score := 0
+	if e.RealTime {
+		score += 100
+	}
+	if e.TimeDelayed != "" {
+		score += 40
+	}
+	if e.Cancelled {
+		score += 30
+	}
+	if e.Platform != "" {
+		score += 20
+	}
+	if e.PlatformSchedule != "" {
+		score += 10
+	}
+	if len(e.Alerts) > 0 {
+		score += 10
+	}
+	if e.Origin != nil && e.Origin.TimeSchedule != "" {
+		score += 5
+	}
+	if e.Destination != nil && e.Destination.TimeSchedule != "" {
+		score += 5
+	}
+	if e.TripID != "" {
+		score += 3
+	}
+	if e.AgencyName != "" {
+		score += 2
+	}
+	return score
 }
 
 func mapStopTime(st motisStopTime, fallbackPlace string, arriveBy bool, idx int) JourneyEntry {

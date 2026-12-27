@@ -14,15 +14,20 @@
     @if (hasTime()) {
       <div class="time-block">
         <span class="time-label">{{ timeLabel() }}</span>
-        <p class="time">
+        <div class="time">
           @if (primaryTime().delayMinutes > 0) {
-            <span class="scheduled-struck">{{ primaryTime().scheduled }}</span>
-            <span class="actual">{{ primaryTime().actual }}</span>
-            <span class="delay">+{{ primaryTime().delayMinutes }} min</span>
+            <div [matTooltip]="delayedTooltip()" class="delayed-time-display">
+              <span class="scheduled-struck">{{ primaryTime().scheduled }}</span>
+              <span class="actual">{{ primaryTime().actual }}</span>
+              <span class="delay">+{{ primaryTime().delayMinutes }} min</span>
+            </div>
           } @else {
-            <span class="scheduled">{{ primaryTime().scheduled }}</span>
+            <div [matTooltip]="punctualTooltip()" class="punctual-time-display">
+              <span class="scheduled">{{ primaryTime().scheduled }}</span>
+              <mat-icon class="live-icon" aria-hidden="true">rss_feed</mat-icon>
+            </div>
           }
-        </p>
+        </div>
       </div>
     }
 
@@ -32,7 +37,7 @@
         [trainLine]="title()"
       ></app-train-display>
     </div>
-    
+
     @if (agencyName()) {
       <span class="agency-name">{{ agencyName() }}</span>
     }
