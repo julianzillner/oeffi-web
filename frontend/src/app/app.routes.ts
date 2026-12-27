@@ -6,5 +6,5 @@ import { Info } from './info/info';
 export const routes: Routes = [
   {path: 'info', component: Info},
   { path: ':place', component: Data },
-  {path: '', component: Home, title: 'Oeffi Web'},
+  {path: '', component: Home, title: 'Öffi Web'},
 ];
