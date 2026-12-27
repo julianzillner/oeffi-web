@@ -1,10 +1,10 @@
-import { Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { catchError, of } from 'rxjs';
-import { Alert, Api, JourneyEntry, JourneyStop, TripDetails, Via } from '../../api';
+import { Alert, Api, JourneyEntry, TripDetails, Via } from '../../api';
 import { TrainDisplay } from '../train-display/train-display';
 import { Route } from '../route/route';
 import { InfoByTrainCategory } from '../info-by-train-category/info-by-train-category';
@@ -32,20 +32,6 @@ export class JourneyCard {
   private loadedTrip = signal<TripDetails | null>(null);
   private loadedStops = computed<Via[] | null>(() => this.loadedTrip()?.stops ?? null);
   private loadedTripId = '';
-
-  constructor() {
-    effect(() => {
-      const item = this.item();
-      const missingEndpointTime =
-        this.mode() === 'arrival'
-          ? !(item.origin?.timeSchedule || item.origin?.time)
-          : !(item.destination?.timeSchedule || item.destination?.time);
-
-      if (missingEndpointTime) {
-        this.ensureStopsLoaded();
-      }
-    });
-  }
 
   public via = computed(() => {
     const stops = this.loadedStops() ?? this.item().via ?? [];
@@ -102,40 +88,6 @@ export class JourneyCard {
     });
   });
 
-  public durationLabel = computed(() => {
-    const item = this.item();
-    const stops = this.loadedStops();
-    const depSource =
-      this.mode() === 'arrival'
-        ? item.origin?.timeSchedule || item.origin?.time
-          ? item.origin
-          : stops?.[0]
-        : item;
-    const arrSource =
-      this.mode() === 'arrival'
-        ? item
-        : item.destination?.timeSchedule || item.destination?.time
-          ? item.destination
-          : stops && stops.length > 0
-            ? stops[stops.length - 1]
-            : undefined;
-    const startRaw = depSource?.timeDelayed ?? depSource?.time ?? depSource?.timeSchedule;
-    const endRaw = arrSource?.timeDelayed ?? arrSource?.time ?? arrSource?.timeSchedule;
-    if (!startRaw || !endRaw) {
-      return '';
-    }
-    const mins = Math.round((new Date(endRaw).getTime() - new Date(startRaw).getTime()) / 60000);
-    if (!Number.isFinite(mins) || mins <= 0) {
-      return '';
-    }
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    if (h === 0) {
-      return `${m} Min.`;
-    }
-    return m === 0 ? `${h} Std.` : `${h} Std. ${m} Min.`;
-  });
-
   public origin = computed(() => this.item().origin?.place ?? '');
 
   public destination = computed(() => {
@@ -146,47 +98,14 @@ export class JourneyCard {
     return item.direction || item.destination?.place || '';
   });
 
-  public scheduledTime = computed(() => this.buildTimeDisplay(this.item()).scheduled);
+  public timeLabel = computed(() => (this.mode() === 'arrival' ? 'Ankunft' : 'Abfahrt'));
 
-  public actualTime = computed(() => this.buildTimeDisplay(this.item()).actual);
+  public primaryTime = computed<TimeDisplay>(() => this.buildTimeDisplay(this.item()));
 
-  public delayMinutes = computed(() => this.buildTimeDisplay(this.item()).delayMinutes);
-
-  public departureDisplay = computed<TimeDisplay>(() => {
-    const item = this.item();
-    if (this.mode() === 'arrival') {
-      const origin = item.origin?.timeSchedule || item.origin?.time ? item.origin : this.loadedStops()?.[0];
-      return this.buildTimeDisplay(origin);
-    }
-    return this.buildTimeDisplay(item);
-  });
-
-  public arrivalDisplay = computed<TimeDisplay>(() => {
-    const item = this.item();
-    if (this.mode() === 'arrival') {
-      return this.buildTimeDisplay(item);
-    }
-    const stops = this.loadedStops();
-    const destination =
-      item.destination?.timeSchedule || item.destination?.time
-        ? item.destination
-        : stops && stops.length > 0
-          ? stops[stops.length - 1]
-          : undefined;
-    return this.buildTimeDisplay(destination);
-  });
-
-  public hasTimeRow = computed(
-    () =>
-      Boolean(
-        this.departureDisplay().scheduled ||
-          this.arrivalDisplay().scheduled ||
-          this.scheduledTime(),
-      ),
-  );
+  public hasTime = computed(() => Boolean(this.primaryTime().scheduled));
 
   private buildTimeDisplay(
-    source?: Pick<JourneyEntry, 'timeSchedule' | 'time' | 'timeDelayed'> | JourneyStop,
+    source?: Pick<JourneyEntry, 'timeSchedule' | 'time' | 'timeDelayed'>,
   ): TimeDisplay {
     if (!source) {
       return { scheduled: '', actual: '', delayMinutes: 0 };

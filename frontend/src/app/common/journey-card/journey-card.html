@@ -11,59 +11,18 @@
     }
   </mat-card-header>
   <mat-card-content>
-    @if (hasTimeRow()) {
-      <div class="times-row">
-        <div class="time-block time-departure">
-          <span class="time-label">Abfahrt</span>
-          <p class="time">
-            @if (departureDisplay().scheduled) {
-              @if (departureDisplay().delayMinutes > 0) {
-                <span class="scheduled-struck">{{ departureDisplay().scheduled }}</span>
-                @if (mode() === 'arrival' || arrivalDisplay().scheduled) {
-                  <span class="delay">+{{ departureDisplay().delayMinutes }} min</span>
-                  <span class="actual">{{ departureDisplay().actual }}</span>
-                }
-              } @else {
-                <span class="scheduled">{{ departureDisplay().scheduled }}</span>
-              }
-            } @else {
-              <span class="time-unavailable">–</span>
-            }
-          </p>
-        </div>
-
-        <span class="time-separator" aria-hidden="true">
-          →
-          @if (durationLabel()) {
-            <span class="trip-duration">{{ durationLabel() }}</span>
-          }
-        </span>
-
-        <div class="time-block time-arrival">
-          @if (arrivalDisplay().scheduled) {
-            <span class="time-label">Ankunft</span>
-            <p class="time">
-              @if (arrivalDisplay().delayMinutes > 0) {
-                <span class="scheduled-struck">{{ arrivalDisplay().scheduled }}</span>
-                <span class="delay">+{{ arrivalDisplay().delayMinutes }} min</span>
-                <span class="actual">{{ arrivalDisplay().actual }}</span>
-              } @else {
-                <span class="scheduled">{{ arrivalDisplay().scheduled }}</span>
-              }
-            </p>
-          } @else if (mode() === 'departure' && departureDisplay().delayMinutes > 0) {
-            <span class="time-label">Voraussichtlich</span>
-            <p class="time">
-              <span class="delay">+{{ departureDisplay().delayMinutes }} min</span>
-              <span class="actual">{{ departureDisplay().actual }}</span>
-            </p>
+    @if (hasTime()) {
+      <div class="time-block">
+        <span class="time-label">{{ timeLabel() }}</span>
+        <p class="time">
+          @if (primaryTime().delayMinutes > 0) {
+            <span class="scheduled-struck">{{ primaryTime().scheduled }}</span>
+            <span class="actual">{{ primaryTime().actual }}</span>
+            <span class="delay">+{{ primaryTime().delayMinutes }} min</span>
           } @else {
-            <span class="time-label">Status</span>
-            <p class="time">
-              <span class="on-time">pünktlich</span>
-            </p>
+            <span class="scheduled">{{ primaryTime().scheduled }}</span>
           }
-        </div>
+        </p>
       </div>
     }
 

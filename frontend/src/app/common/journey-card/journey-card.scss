@@ -1,53 +1,30 @@
 .item-card {
   margin: 10px 0;
-}
 
-.times-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px;
-  margin-bottom: 10px;
+  mat-card-header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--mat-sys-on-surface);
+  }
 }
 
 .time-block {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.time-departure {
   align-items: flex-start;
   text-align: left;
-}
-
-.time-arrival {
-  align-items: flex-end;
-  text-align: right;
+  gap: 2px;
+  min-width: 0;
+  margin-top: 8px;
+  margin-bottom: 14px;
 }
 
 .time-label {
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   color: var(--mat-sys-on-surface-variant);
   line-height: 1.2;
-}
-
-.time-separator {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--mat-sys-outline);
-  font-size: 1rem;
-  line-height: 1.2;
-  flex-shrink: 0;
-  padding-bottom: 1px;
-}
-
-.trip-duration {
-  font-size: 0.7rem;
-  color: var(--mat-sys-on-surface-variant);
-  white-space: nowrap;
 }
 
 .train-row {
@@ -122,12 +99,11 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: baseline;
+  font-size: 1.25rem;
+  line-height: 1.25;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   margin: 0;
-}
-
-.time-arrival .time {
-  justify-content: flex-end;
 }
 
 .scheduled-struck {
