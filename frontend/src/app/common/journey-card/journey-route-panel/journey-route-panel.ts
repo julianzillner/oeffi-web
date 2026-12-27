@@ -13,6 +13,5 @@ import { Route } from '../../route/route';
 export class JourneyRoutePanel {
   public via = input.required<Via[]>();
   public mode = input<'arrival' | 'departure'>('departure');
-  public expanded = input(false);
-  public toggled = output<void>();
+  public closed = output<void>();
 }

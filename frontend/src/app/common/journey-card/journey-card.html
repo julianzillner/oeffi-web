@@ -1,42 +1,63 @@
 <mat-card class="item-card" appearance="outlined">
-  <mat-card-header>
-    @if (headline()) {
-      <mat-card-subtitle>
-        <h1>{{ headline() }}</h1>
-      </mat-card-subtitle>
-    }
-  </mat-card-header>
-  <mat-card-content>
-    <app-journey-time
-      [timeSchedule]="item().timeSchedule"
-      [time]="item().time"
-      [timeDelayed]="item().timeDelayed"
-      [realTime]="item().realTime ?? false"
-      [mode]="mode()"
-    ></app-journey-time>
+  <div class="card-split" [class.has-route]="showRoute() && via().length > 0">
+    <div class="card-main">
+      <mat-card-header>
+        @if (headline()) {
+          <mat-card-subtitle>
+            <h1>{{ headline() }}</h1>
+          </mat-card-subtitle>
+        }
+      </mat-card-header>
+      <mat-card-content>
+        <app-journey-time
+          [timeSchedule]="item().timeSchedule"
+          [time]="item().time"
+          [timeDelayed]="item().timeDelayed"
+          [realTime]="item().realTime ?? false"
+          [mode]="mode()"
+        ></app-journey-time>
 
-    <app-journey-meta
-      [category]="item().category || 'undefined'"
-      [line]="title()"
-      [agencyName]="agencyName()"
-      [cancelled]="item().cancelled ?? false"
-      [platform]="item().platform"
-      [platformSchedule]="item().platformSchedule"
-    ></app-journey-meta>
+        <app-journey-meta
+          [category]="item().category || 'undefined'"
+          [line]="title()"
+          [agencyName]="agencyName()"
+          [cancelled]="item().cancelled ?? false"
+          [platform]="item().platform"
+          [platformSchedule]="item().platformSchedule"
+        ></app-journey-meta>
 
-    <app-journey-alerts [alerts]="alerts()"></app-journey-alerts>
+        <app-journey-alerts [alerts]="alerts()"></app-journey-alerts>
 
-    <app-info-by-train-category
-      [trainCategory]="item().category || 'undefined'"
-    ></app-info-by-train-category>
+        <app-info-by-train-category
+          [trainCategory]="item().category || 'undefined'"
+        ></app-info-by-train-category>
 
-    @if (via().length > 0) {
+        @if (via().length > 0) {
+          <button
+            mat-button
+            type="button"
+            class="route-toggle"
+            [attr.aria-expanded]="showRoute()"
+            (click)="toggleRoute()"
+          >
+            <mat-icon class="route-toggle-icon" aria-hidden="true">{{
+              showRoute() ? 'close' : 'alt_route'
+            }}</mat-icon>
+            <span>{{
+              showRoute() ? 'Streckenverlauf schließen' : 'Streckenverlauf anzeigen'
+            }}</span>
+          </button>
+        }
+      </mat-card-content>
+    </div>
+
+    @if (showRoute() && via().length > 0) {
       <app-journey-route-panel
+        class="card-route"
         [via]="via()"
         [mode]="mode()"
-        [expanded]="showRoute()"
-        (toggled)="toggleRoute()"
+        (closed)="toggleRoute()"
       ></app-journey-route-panel>
     }
-  </mat-card-content>
+  </div>
 </mat-card>

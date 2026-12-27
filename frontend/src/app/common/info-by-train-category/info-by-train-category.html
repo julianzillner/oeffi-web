@@ -1,8 +1,22 @@
 @switch (trainCategory()) {
   @case ('ICE') {
-    <div class="item">
-      <mat-icon>airline_seat_recline_normal</mat-icon>
-      <p>Optionale Sitzplatzreservierung</p>
+    <div class="info-group">
+      <div class="item">
+        <mat-icon aria-hidden="true">airline_seat_recline_normal</mat-icon>
+        <span>Optionale Sitzplatzreservierung</span>
+      </div>
+
+      <a
+        class="portal-btn"
+        href="https://iceportal.de"
+        target="_blank"
+        rel="noopener noreferrer"
+        matTooltip="Nur im Bord-WLAN (WIFIonICE) erreichbar"
+      >
+        <mat-icon aria-hidden="true">wifi</mat-icon>
+        <span>ICE Portal öffnen</span>
+        <mat-icon class="portal-ext" aria-hidden="true">open_in_new</mat-icon>
+      </a>
     </div>
   }
 }

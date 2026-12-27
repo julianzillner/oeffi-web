@@ -1,5 +1,6 @@
 .item-card {
   margin: 10px 0;
+  overflow: hidden;
 
   mat-card-header h1 {
     margin: 0;
@@ -7,5 +8,53 @@
     font-weight: 600;
     line-height: 1.2;
     color: var(--mat-sys-on-surface);
+  }
+}
+
+.card-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+
+.card-main {
+  min-width: 0;
+}
+
+.route-toggle {
+  margin-top: 10px;
+  padding-left: 6px;
+  padding-right: 12px;
+  color: var(--accent-red, #ff6b6b);
+}
+
+.route-toggle-icon {
+  color: var(--accent-red, #ff6b6b);
+}
+
+.card-route {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  animation: routeFadeIn 180ms ease;
+}
+
+@media (min-width: 768px) {
+  .card-split.has-route {
+    grid-template-columns: minmax(260px, 0.9fr) minmax(360px, 1.3fr);
+  }
+
+  .card-route {
+    border-top: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+
+@keyframes routeFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }

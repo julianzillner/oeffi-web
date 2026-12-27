@@ -1,6 +1,8 @@
 import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { catchError, of } from 'rxjs';
 import { Alert, Api, JourneyEntry, TripDetails, Via } from '../../api';
 import { InfoByTrainCategory } from '../info-by-train-category/info-by-train-category';
@@ -12,6 +14,8 @@ import { JourneyTime } from './journey-time/journey-time';
 @Component({
   imports: [
     MatCardModule,
+    MatButtonModule,
+    MatIconModule,
     InfoByTrainCategory,
     JourneyTime,
     JourneyMeta,

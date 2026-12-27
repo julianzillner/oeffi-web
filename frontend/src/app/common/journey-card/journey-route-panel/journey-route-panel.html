@@ -1,22 +1,22 @@
-<div class="route-section">
-  <button
-    mat-button
-    type="button"
-    class="route-toggle"
-    [attr.aria-expanded]="expanded()"
-    (click)="toggled.emit()"
-  >
-    <mat-icon class="route-chevron route-accent" [class.expanded]="expanded()"
-      >expand_more</mat-icon
-    >
-    <span class="route-accent">{{
-      expanded() ? 'Streckenverlauf ausblenden' : 'Streckenverlauf anzeigen'
-    }}</span>
-  </button>
-
-  <div class="route-panel" [class.expanded]="expanded()">
-    <div class="route-panel-inner">
-      <app-route [via]="via()" [mode]="mode()"></app-route>
+<div class="route-pane">
+  <div class="route-header">
+    <div class="route-title">
+      <mat-icon aria-hidden="true">alt_route</mat-icon>
+      <span>Streckenverlauf</span>
+      <span class="stop-count">{{ via().length }} Halte</span>
     </div>
+    <button
+      mat-icon-button
+      type="button"
+      class="route-close"
+      aria-label="Streckenverlauf schließen"
+      (click)="closed.emit()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="route-scroll">
+    <app-route [via]="via()" [mode]="mode()"></app-route>
   </div>
 </div>
