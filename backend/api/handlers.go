@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	defaultStation      = "Passau Hbf"
+	defaultStation      = "Berlin Hbf"
 	defaultLimit        = 15
 	defaultStationLimit = 10
 )

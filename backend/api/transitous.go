@@ -15,12 +15,12 @@ import (
 )
 
 const (
-	maxUpstreamBytes  = 10 << 20
-	maxStationCache   = 500
-	maxTripCache      = 200
-	tripCacheTTL      = 2 * time.Minute
-	defaultUserAgent  = "Oeffi-Web/1.0 (https://github.com/julianzillner/Oeffi-Web)"
-	defaultBaseURL    = "https://api.transitous.org"
+	maxUpstreamBytes = 10 << 20
+	maxStationCache  = 500
+	maxTripCache     = 200
+	tripCacheTTL     = 2 * time.Minute
+	defaultUserAgent = "Oeffi-Web/1.0 (https://github.com/julianzillner/oeffi-Web)"
+	defaultBaseURL   = "https://api.transitous.org"
 )
 
 type Station struct {

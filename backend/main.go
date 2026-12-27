@@ -21,7 +21,7 @@ func main() {
 	cfg := api.Config{
 		FrontendDir:  envOr("FRONTEND_DIR", "../frontend/dist/frontend/browser"),
 		BaseURL:      envOr("TRANSITOUS_BASE_URL", "https://api.transitous.org"),
-		UserAgent:    envOr("TRANSITOUS_USER_AGENT", "Oeffi-Web/1.0 (https://github.com/julianzillner/Oeffi-Web)"),
+		UserAgent:    envOr("TRANSITOUS_USER_AGENT", "Oeffi-Web/1.0 (https://github.com/julianzillner/oeffi-Web)"),
 		SiteOwner:    strings.TrimSpace(os.Getenv("SITE_OWNER")),
 		ImpressumURL: strings.TrimSpace(os.Getenv("IMPRESSUM_URL")),
 	}

@@ -23,6 +23,6 @@ Swagger UI: `/swagger` · OpenAPI YAML: `/openapi.yaml`
 | `PORT` | `8080` |
 | `FRONTEND_DIR` | `../frontend/dist/frontend/browser` |
 | `TRANSITOUS_BASE_URL` | `https://api.transitous.org` |
-| `TRANSITOUS_USER_AGENT` | `Oeffi-Web/1.0 (https://github.com/julianzillner/Oeffi-Web)` |
+| `TRANSITOUS_USER_AGENT` | `Oeffi-Web/1.0 (https://github.com/julianzillner/oeffi-Web)` |
 | `SITE_OWNER` | *(leer)* |
 | `IMPRESSUM_URL` | *(leer)* |
