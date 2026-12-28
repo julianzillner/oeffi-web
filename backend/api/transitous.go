@@ -128,7 +128,7 @@ func newTransitousClient(baseURL, userAgent string) *transitousClient {
 	return &transitousClient{
 		baseURL:   strings.TrimRight(baseURL, "/"),
 		userAgent: userAgent,
-		client:    &http.Client{Timeout: 10 * time.Second},
+		client:    &http.Client{Timeout: 15 * time.Second},
 		cache:     make(map[string]Station),
 		tripCache: make(map[string]cachedTrip),
 	}

@@ -115,6 +115,33 @@ export class Api {
       }),
     );
   }
+
+  public planRoute(req: PlanRequest): Observable<PlanResponse> {
+    let params = new HttpParams()
+      .set('from', req.from.trim())
+      .set('to', req.to.trim());
+    if (req.time) {
+      params = params.set('time', req.time);
+    }
+    if (req.arriveBy) {
+      params = params.set('arriveBy', 'true');
+    }
+    if (req.mode === 'rail') {
+      params = params.set('mode', RAIL_MODES);
+    } else if (req.mode === 'bus') {
+      params = params.set('mode', BUS_MODES);
+    }
+    if (req.maxTransfers !== undefined && req.maxTransfers !== null) {
+      params = params.set('maxTransfers', String(req.maxTransfers));
+    }
+    if (req.numItineraries) {
+      params = params.set('numItineraries', String(req.numItineraries));
+    }
+    if (req.pageCursor) {
+      params = params.set('pageCursor', req.pageCursor);
+    }
+    return this.http.get<PlanResponse>('/api/plan', { params });
+  }
 }
 
 export interface BoardResult<T> {
@@ -234,4 +261,65 @@ export interface PopCity {
 export interface SiteInfo {
   owner?: string;
   impressumUrl?: string;
+}
+
+export type PlanModeFilter = 'all' | 'rail' | 'bus';
+
+export interface PlanRequest {
+  from: string;
+  to: string;
+  time?: string;
+  arriveBy?: boolean;
+  mode?: PlanModeFilter;
+  maxTransfers?: number;
+  numItineraries?: number;
+  pageCursor?: string;
+}
+
+export interface PlanLeg {
+  mode: string;
+  line?: string;
+  category?: string;
+  agencyName?: string;
+  direction?: string;
+  tripId?: string;
+  startTime: string;
+  endTime: string;
+  startScheduled?: string;
+  endScheduled?: string;
+  startDelayed?: string;
+  endDelayed?: string;
+  duration: number;
+  distance?: number;
+  realTime?: boolean;
+  cancelled?: boolean;
+  onDemand?: boolean;
+  from: Via;
+  to: Via;
+  intermediateStops?: Via[];
+  alerts?: Alert[];
+}
+
+export interface Itinerary {
+  duration: number;
+  startTime: string;
+  endTime: string;
+  startScheduled?: string;
+  endScheduled?: string;
+  startDelayed?: string;
+  endDelayed?: string;
+  transfers: number;
+  realTime?: boolean;
+  cancelled?: boolean;
+  legs: PlanLeg[];
+}
+
+export interface PlanResponse {
+  from: Station;
+  to: Station;
+  time: string;
+  arriveBy: boolean;
+  previousPageCursor?: string;
+  nextPageCursor?: string;
+  itineraries: Itinerary[];
 }

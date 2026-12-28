@@ -221,6 +221,78 @@ paths:
         '502':
           $ref: '#/components/responses/BadGateway'
 
+  /api/plan:
+    get:
+      summary: Routenplanung zwischen zwei Haltestellen (auch für zukünftige Zeitpunkte)
+      operationId: planRoute
+      tags: [Routing]
+      parameters:
+        - name: from
+          in: query
+          required: true
+          description: Startbahnhof (Name, Slug oder Stop-ID)
+          schema:
+            type: string
+            example: passau-hbf
+        - name: to
+          in: query
+          required: true
+          description: Zielbahnhof (Name, Slug oder Stop-ID)
+          schema:
+            type: string
+            example: munchen-hbf
+        - name: time
+          in: query
+          required: false
+          description: Gewünschte Abfahrts- bzw. Ankunftszeit (ISO-8601 / RFC3339 oder YYYY-MM-DDTHH:MM in Europe/Berlin). Standard ist jetzt.
+          schema:
+            type: string
+            example: '2026-12-30T09:15:00Z'
+        - name: arriveBy
+          in: query
+          required: false
+          description: false = Abfahrt ab 'time', true = Ankunft bis 'time'
+          schema:
+            type: boolean
+            default: false
+        - $ref: '#/components/parameters/ModeQuery'
+        - name: maxTransfers
+          in: query
+          required: false
+          description: Maximale Anzahl Umstiege (0–10, z. B. 0 für Direktverbindungen)
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10
+        - name: numItineraries
+          in: query
+          required: false
+          description: Gewünschte Anzahl Verbindungen (1–10)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+            default: 6
+        - name: pageCursor
+          in: query
+          required: false
+          description: Paginierungs-Cursor aus previousPageCursor / nextPageCursor
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Gefundene Verbindungen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
 components:
   parameters:
     StationQuery:
@@ -528,3 +600,123 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Alert'
+
+    PlanLeg:
+      type: object
+      required: [mode, startTime, endTime, duration, from, to]
+      properties:
+        mode:
+          type: string
+          example: REGIONAL_RAIL
+        line:
+          type: string
+          example: RE3
+        category:
+          type: string
+          example: RE
+        agencyName:
+          type: string
+        direction:
+          type: string
+        tripId:
+          type: string
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        startScheduled:
+          type: string
+          format: date-time
+        endScheduled:
+          type: string
+          format: date-time
+        startDelayed:
+          type: string
+          format: date-time
+        endDelayed:
+          type: string
+          format: date-time
+        duration:
+          type: integer
+          description: Dauer in Sekunden
+        distance:
+          type: number
+          description: Distanz in Metern (z. B. bei Fußwegen)
+        realTime:
+          type: boolean
+        cancelled:
+          type: boolean
+        onDemand:
+          type: boolean
+        from:
+          $ref: '#/components/schemas/ViaStop'
+        to:
+          $ref: '#/components/schemas/ViaStop'
+        intermediateStops:
+          type: array
+          items:
+            $ref: '#/components/schemas/ViaStop'
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
+
+    Itinerary:
+      type: object
+      required: [duration, startTime, endTime, transfers, legs]
+      properties:
+        duration:
+          type: integer
+          description: Gesamtdauer in Sekunden
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        startScheduled:
+          type: string
+          format: date-time
+        endScheduled:
+          type: string
+          format: date-time
+        startDelayed:
+          type: string
+          format: date-time
+        endDelayed:
+          type: string
+          format: date-time
+        transfers:
+          type: integer
+        realTime:
+          type: boolean
+        cancelled:
+          type: boolean
+        legs:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanLeg'
+
+    PlanResponse:
+      type: object
+      required: [from, to, time, arriveBy, itineraries]
+      properties:
+        from:
+          $ref: '#/components/schemas/Station'
+        to:
+          $ref: '#/components/schemas/Station'
+        time:
+          type: string
+          format: date-time
+        arriveBy:
+          type: boolean
+        previousPageCursor:
+          type: string
+        nextPageCursor:
+          type: string
+        itineraries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Itinerary'

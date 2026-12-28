@@ -98,6 +98,7 @@ func NewServer(cfg Config) *Server {
 	api.GET("/departures", s.handleBoardGet(false))
 	api.GET("/departures/:station", s.handleBoardByPath(false))
 	api.GET("/trip", s.handleTrip)
+	api.GET("/plan", s.handlePlan)
 
 	// Kurzaufruf GET /:station fuer curl/API (Browser bekommt die Angular-App).
 	e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
