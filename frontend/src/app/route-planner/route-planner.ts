@@ -10,7 +10,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   catchError,
   debounceTime,
@@ -35,46 +35,7 @@ import {
 } from '../api';
 import { formatDayLabel, getLocalDayKey } from '../common/date-label';
 import { DayDivider } from '../common/day-divider/day-divider';
-import { JourneyAlerts } from '../common/journey-card/journey-alerts/journey-alerts';
-import { Route } from '../common/route/route';
-import { TrainDisplay } from '../common/train-display/train-display';
-
-interface ItineraryView {
-  key: string;
-  itinerary: Itinerary;
-  dayDivider: string;
-  startScheduled: string;
-  startActual: string;
-  startIsDelayed: boolean;
-  endScheduled: string;
-  endActual: string;
-  endIsDelayed: boolean;
-  durationLabel: string;
-  transfersLabel: string;
-  departurePlatform: string;
-  departurePlatformSchedule: string;
-  alertCount: number;
-  legs: LegView[];
-}
-
-interface LegView {
-  leg: PlanLeg;
-  isWalk: boolean;
-  startScheduled: string;
-  startActual: string;
-  startIsDelayed: boolean;
-  endScheduled: string;
-  endActual: string;
-  endIsDelayed: boolean;
-  durationLabel: string;
-  distanceLabel: string;
-  fromSlug: string;
-  toSlug: string;
-  waitMinutesBefore: number;
-  routeStops: Via[];
-  intermediateCount: number;
-  expandKey: string;
-}
+import { ItineraryCard, ItineraryView, LegView } from './itinerary-card/itinerary-card';
 
 const NON_TRANSIT_MODES = new Set(['WALK', 'BIKE', 'CAR', 'CAR_PARKING', 'CAR_DROPOFF']);
 
@@ -109,7 +70,6 @@ function slugifyPlace(name: string): string {
 @Component({
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     MatFormFieldModule,
     MatInputModule,
     MatAutocompleteModule,
@@ -119,9 +79,7 @@ function slugifyPlace(name: string): string {
     MatIconModule,
     MatProgressSpinnerModule,
     DayDivider,
-    TrainDisplay,
-    JourneyAlerts,
-    Route,
+    ItineraryCard,
   ],
   selector: 'app-route-planner',
   styleUrl: './route-planner.scss',
@@ -148,7 +106,6 @@ export class RoutePlanner implements OnInit {
   public errorMessage = signal<string | null>(null);
   public planResult = signal<PlanResponse | null>(null);
   public expandedKey = signal<string | null>(null);
-  public expandedLegs = signal<Record<string, boolean>>({});
 
   private defaultStations: Station[] = [];
   private lastRequest: PlanRequest | null = null;
@@ -192,7 +149,6 @@ export class RoutePlanner implements OnInit {
           this.errorMessage.set(null);
           this.isLoading.set(true);
           this.expandedKey.set(null);
-          this.expandedLegs.set({});
           if (syncUrl) {
             this.syncQueryParams(req, replaceUrl);
           }
@@ -331,18 +287,6 @@ export class RoutePlanner implements OnInit {
 
   public toggleItinerary(key: string): void {
     this.expandedKey.update((cur) => (cur === key ? null : key));
-  }
-
-  public toggleLegStops(expandKey: string, event: Event): void {
-    event.stopPropagation();
-    this.expandedLegs.update((mapState) => ({
-      ...mapState,
-      [expandKey]: !mapState[expandKey],
-    }));
-  }
-
-  public isLegStopsOpen(expandKey: string): boolean {
-    return Boolean(this.expandedLegs()[expandKey]);
   }
 
   public clearStation(control: FormControl<string | Station>, target: 'from' | 'to'): void {
