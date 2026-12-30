@@ -122,10 +122,12 @@ export class TripLive implements OnInit {
   public isRefreshing = signal(false);
   public errorMessage = signal<string | null>(null);
   public autoRefresh = signal(true);
+  public shareState = signal<'idle' | 'copied' | 'error'>('idle');
   public nowMs = signal(Date.now());
   public lastUpdated = signal('');
 
   private fetchTrigger$ = new Subject<{ id: string; refresh: boolean }>();
+  private shareResetTimer: ReturnType<typeof setTimeout> | null = null;
 
   public lineTitle = computed(() => {
     const d = this.details();
@@ -181,16 +183,28 @@ export class TripLive implements OnInit {
         const d = outcome.res;
         this.details.set(d);
         this.nowMs.set(Date.now());
+        const updatedDate = new Date(d.updatedAt ?? Date.now());
         this.lastUpdated.set(
-          new Date(d.updatedAt ?? Date.now()).toLocaleTimeString('de-DE', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-          }),
+          d.archived
+            ? updatedDate.toLocaleString('de-DE', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+            : updatedDate.toLocaleTimeString('de-DE', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+              }),
         );
         const heading = [d.line, d.direction ? `→ ${d.direction}` : ''].filter(Boolean).join(' ');
         if (heading) {
           this.titleService.setTitle(`${heading} · Live · Öffi Web`);
+        }
+        // Automatically pause polling once a trip is archived or finished
+        if (d.archived || this.summary().phase === 'finished') {
+          this.autoRefresh.set(false);
         }
       });
 
@@ -222,6 +236,70 @@ export class TripLive implements OnInit {
           this.fetchTrigger$.next({ id, refresh: true });
         }
       });
+
+    this.destroyRef.onDestroy(() => {
+      if (this.shareResetTimer !== null) {
+        clearTimeout(this.shareResetTimer);
+      }
+    });
+  }
+
+  public getShareUrl(): string {
+    const id = this.tripId().trim();
+    const origin = this.document.defaultView?.location.origin ?? '';
+    return `${origin}/trip?tripId=${encodeURIComponent(id)}`;
+  }
+
+  public async shareTrip(): Promise<void> {
+    const url = this.getShareUrl();
+    const d = this.details();
+    const title = [d?.line, d?.direction ? `→ ${d.direction}` : ''].filter(Boolean).join(' ') || 'Öffi Web Fahrt';
+    const win = this.document.defaultView;
+    const nav = win?.navigator;
+
+    if (nav && typeof nav.share === 'function') {
+      try {
+        await nav.share({ title, text: `Live-Fahrt verfolgen: ${title}`, url });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+
+    const copied = await this.copyToClipboard(url);
+    this.shareState.set(copied ? 'copied' : 'error');
+    if (this.shareResetTimer !== null) {
+      clearTimeout(this.shareResetTimer);
+    }
+    this.shareResetTimer = setTimeout(() => this.shareState.set('idle'), 2500);
+  }
+
+  private async copyToClipboard(text: string): Promise<boolean> {
+    const nav = this.document.defaultView?.navigator;
+    if (nav?.clipboard && typeof nav.clipboard.writeText === 'function') {
+      try {
+        await nav.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback below
+      }
+    }
+    try {
+      const textarea = this.document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      this.document.body.appendChild(textarea);
+      textarea.select();
+      const ok = this.document.execCommand('copy');
+      this.document.body.removeChild(textarea);
+      return ok;
+    } catch {
+      return false;
+    }
   }
 
   public refreshNow(): void {

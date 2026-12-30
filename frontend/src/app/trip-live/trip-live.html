@@ -7,6 +7,27 @@
 
     @if (tripId()) {
       <div class="live-controls">
+        @if (details()) {
+          <button
+            type="button"
+            class="control-pill share-pill"
+            [class.is-copied]="shareState() === 'copied'"
+            (click)="shareTrip()"
+            title="Link zur Live-Ansicht teilen oder kopieren"
+          >
+            <mat-icon aria-hidden="true">{{
+              shareState() === 'copied' ? 'check' : 'share'
+            }}</mat-icon>
+            <span>{{
+              shareState() === 'copied'
+                ? 'Kopiert!'
+                : shareState() === 'error'
+                  ? 'Fehler'
+                  : 'Teilen'
+            }}</span>
+          </button>
+        }
+
         <button
           type="button"
           class="control-pill"
@@ -62,6 +83,8 @@
 
             @if (trip.cancelled) {
               <span class="status-pill is-cancelled">Fällt aus</span>
+            } @else if (trip.archived) {
+              <span class="status-pill is-archived">Archiv</span>
             } @else if (trip.realTime) {
               <span class="status-pill is-live">
                 <span class="pulse-dot" aria-hidden="true"></span>
@@ -90,6 +113,11 @@
               <span>Stand {{ lastUpdated() }}</span>
             }
           </p>
+          @if (trip.archived) {
+            <p class="archive-note">
+              Diese Fahrt ist nicht mehr live abrufbar – es wird der zuletzt gespeicherte Stand angezeigt.
+            </p>
+          }
         </div>
       </div>
 

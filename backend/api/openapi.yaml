@@ -624,6 +624,9 @@ components:
         updatedAt:
           type: string
           format: date-time
+        archived:
+          type: boolean
+          description: true, wenn der zuletzt gespeicherte Stand angezeigt wird, da die Fahrt nicht mehr live verfügbar ist
         alerts:
           type: array
           items:

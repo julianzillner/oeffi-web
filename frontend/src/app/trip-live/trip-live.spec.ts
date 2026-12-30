@@ -112,7 +112,23 @@ describe('TripLive', () => {
   });
 
   it('bypasses cache on manual refresh and toggles auto-refresh', async () => {
+    const now = Date.now();
     await setup({ tripId: 'trip-ice-524' });
+    apiMock.getTripDetails.mockReturnValue(
+      of({
+        ...sampleTrip,
+        stops: [
+          { ...sampleTrip.stops[0], departureSchedule: new Date(now - 600000).toISOString(), departure: new Date(now - 600000).toISOString() },
+          {
+            ...sampleTrip.stops[2],
+            arrivalSchedule: new Date(now + 1800000).toISOString(),
+            arrival: new Date(now + 1800000).toISOString(),
+            arrivalDelayed: undefined,
+          },
+        ],
+      }),
+    );
+    component.autoRefresh.set(true);
 
     component.refreshNow();
     expect(apiMock.getTripDetails).toHaveBeenLastCalledWith('trip-ice-524', true);
@@ -130,5 +146,37 @@ describe('TripLive', () => {
 
     expect(component.details()).toBeNull();
     expect(component.errorMessage()).toBe('Live-Fahrtverlauf konnte nicht geladen werden.');
+  });
+
+  it('builds shareable trip URL and copies to clipboard', async () => {
+    await setup({ tripId: '20261230_10:00_de:ICE524' });
+    const url = component.getShareUrl();
+    expect(url).toContain('/trip?tripId=20261230_10%3A00_de%3AICE524');
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(window.navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    Object.defineProperty(window.navigator, 'share', {
+      value: undefined,
+      configurable: true,
+    });
+
+    await component.shareTrip();
+    expect(writeText).toHaveBeenCalledWith(url);
+    expect(component.shareState()).toBe('copied');
+  });
+
+  it('pauses auto-refresh when an archived trip is loaded', async () => {
+    await setup();
+    apiMock.getTripDetails.mockReturnValue(
+      of({ ...sampleTrip, archived: true, realTime: false }),
+    );
+    queryMap$.next(convertToParamMap({ tripId: 'trip-archived' }));
+    await fixture.whenStable();
+
+    expect(component.details()?.archived).toBe(true);
+    expect(component.autoRefresh()).toBe(false);
   });
 });

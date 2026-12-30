@@ -18,7 +18,9 @@ const (
 	maxUpstreamBytes = 10 << 20
 	maxStationCache  = 500
 	maxTripCache     = 200
+	maxTripArchive   = 500
 	tripCacheTTL     = 2 * time.Minute
+	tripArchiveTTL   = 7 * 24 * time.Hour
 	defaultUserAgent = "Oeffi-Web/1.0 (https://github.com/julianzillner/oeffi-Web)"
 	defaultBaseURL   = "https://api.transitous.org"
 )
@@ -55,6 +57,7 @@ type TripDetails struct {
 	Cancelled  bool      `json:"cancelled,omitempty"`
 	OnDemand   bool      `json:"onDemand,omitempty"`
 	UpdatedAt  string    `json:"updatedAt,omitempty"`
+	Archived   bool      `json:"archived,omitempty"`
 	Alerts     []Alert   `json:"alerts,omitempty"`
 }
 
@@ -121,9 +124,10 @@ type transitousClient struct {
 	userAgent string
 	client    *http.Client
 
-	mu        sync.RWMutex
-	cache     map[string]Station
-	tripCache map[string]cachedTrip
+	mu          sync.RWMutex
+	cache       map[string]Station
+	tripCache   map[string]cachedTrip
+	tripArchive map[string]cachedTrip
 }
 
 func newTransitousClient(baseURL, userAgent string) *transitousClient {
@@ -134,11 +138,12 @@ func newTransitousClient(baseURL, userAgent string) *transitousClient {
 		userAgent = defaultUserAgent
 	}
 	return &transitousClient{
-		baseURL:   strings.TrimRight(baseURL, "/"),
-		userAgent: userAgent,
-		client:    &http.Client{Timeout: 15 * time.Second},
-		cache:     make(map[string]Station),
-		tripCache: make(map[string]cachedTrip),
+		baseURL:     strings.TrimRight(baseURL, "/"),
+		userAgent:   userAgent,
+		client:      &http.Client{Timeout: 15 * time.Second},
+		cache:       make(map[string]Station),
+		tripCache:   make(map[string]cachedTrip),
+		tripArchive: make(map[string]cachedTrip),
 	}
 }
 
@@ -888,9 +893,15 @@ func (c *transitousClient) fetchTrip(ctx context.Context, tripID string, bypassC
 	params := url.Values{"tripId": {tripID}}
 	var resp motisTripResponse
 	if err := c.getJSON(ctx, "/api/v1/trip", params, &resp); err != nil {
+		if archived, ok := c.lookupArchivedTrip(tripID, now); ok {
+			return archived, nil
+		}
 		return TripDetails{}, err
 	}
 	if len(resp.Legs) == 0 {
+		if archived, ok := c.lookupArchivedTrip(tripID, now); ok {
+			return archived, nil
+		}
 		return TripDetails{Stops: []ViaStop{}, UpdatedAt: now.UTC().Format(time.RFC3339)}, nil
 	}
 
@@ -940,8 +951,40 @@ func (c *transitousClient) fetchTrip(ctx context.Context, tripID string, bypassC
 		clear(c.tripCache)
 	}
 	c.tripCache[tripID] = cachedTrip{details: details, expiresAt: now.Add(tripCacheTTL)}
+	if len(stops) > 0 {
+		if len(c.tripArchive) >= maxTripArchive {
+			for k, v := range c.tripArchive {
+				if !now.Before(v.expiresAt) {
+					delete(c.tripArchive, k)
+				}
+			}
+			if len(c.tripArchive) >= maxTripArchive {
+				clear(c.tripArchive)
+			}
+		}
+		c.tripArchive[tripID] = cachedTrip{details: details, expiresAt: now.Add(tripArchiveTTL)}
+	}
 	c.mu.Unlock()
 	return details, nil
+}
+
+func (c *transitousClient) lookupArchivedTrip(tripID string, now time.Time) (TripDetails, bool) {
+	c.mu.RLock()
+	entry, ok := c.tripArchive[tripID]
+	c.mu.RUnlock()
+	if !ok {
+		return TripDetails{}, false
+	}
+	if !now.Before(entry.expiresAt) {
+		c.mu.Lock()
+		delete(c.tripArchive, tripID)
+		c.mu.Unlock()
+		return TripDetails{}, false
+	}
+	archived := entry.details
+	archived.Archived = true
+	archived.RealTime = false
+	return archived, true
 }
 
 func classifyCategory(mode, line string) string {

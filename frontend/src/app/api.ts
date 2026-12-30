@@ -89,6 +89,7 @@ export class Api {
         cancelled: res.cancelled,
         onDemand: res.onDemand,
         updatedAt: res.updatedAt,
+        archived: res.archived,
         alerts: res.alerts,
       })),
       tap((details) => {
@@ -231,6 +232,7 @@ export interface TripDetails {
   cancelled?: boolean;
   onDemand?: boolean;
   updatedAt?: string;
+  archived?: boolean;
   alerts?: Alert[];
 }
 
