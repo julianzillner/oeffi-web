@@ -209,6 +209,13 @@ paths:
           schema:
             type: string
             example: 20261226_23:10_de-DELFI_3529317235
+        - name: refresh
+          in: query
+          required: false
+          description: true umgeht den Backend-Cache für frische Live-Daten
+          schema:
+            type: boolean
+            default: false
       responses:
         '200':
           description: Geordnete Liste aller Halte dieser Fahrt
@@ -594,8 +601,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ViaStop'
+        line:
+          type: string
+          example: ICE 524
+        category:
+          type: string
+          example: ICE
+        mode:
+          type: string
+          example: HIGHSPEED_RAIL
+        direction:
+          type: string
+          example: Hamburg-Altona
         agencyName:
           type: string
+        realTime:
+          type: boolean
+        cancelled:
+          type: boolean
+        onDemand:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
         alerts:
           type: array
           items:

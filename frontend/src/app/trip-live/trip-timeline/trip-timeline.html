@@ -1,0 +1,85 @@
+<section class="timeline-card" aria-label="Zuglauf">
+  <h2 class="section-heading">Zuglauf</h2>
+  <ol class="stop-list">
+    @for (item of stops(); track item.index; let first = $first; let last = $last) {
+      @if (item.dayDivider) {
+        <li class="day-row" role="separator">
+          <span class="day-pill">{{ item.dayDivider }}</span>
+        </li>
+      }
+      <li
+        class="stop-row"
+        [class.is-first]="first"
+        [class.is-last]="last"
+        [class.is-passed]="item.status === 'passed'"
+        [class.is-current]="item.status === 'current'"
+        [class.is-next]="item.status === 'next'"
+        [class.is-cancelled]="item.status === 'cancelled'"
+      >
+        <div class="stop-times">
+          @if (!first && (item.arrSched || item.arrActual)) {
+            <span class="t-row">
+              @if (!last) { <span class="t-kind">an</span> }
+              @if (item.arrDelayed) {
+                <span class="struck">{{ item.arrSched }}</span>
+                <span class="delayed">{{ item.arrActual }}</span>
+              } @else {
+                <span>{{ item.arrActual || item.arrSched }}</span>
+              }
+            </span>
+          }
+          @if (!last && (item.depSched || item.depActual)) {
+            <span class="t-row">
+              @if (!first) { <span class="t-kind">ab</span> }
+              @if (item.depDelayed) {
+                <span class="struck">{{ item.depSched }}</span>
+                <span class="delayed">{{ item.depActual }}</span>
+              } @else {
+                <span>{{ item.depActual || item.depSched }}</span>
+              }
+            </span>
+          }
+        </div>
+
+        <div class="stop-rail" aria-hidden="true">
+          <span class="rail-line is-top" [class.is-active]="item.status === 'passed' || item.status === 'current' || item.status === 'next'"></span>
+          <span class="rail-dot"></span>
+          <span class="rail-line is-bottom" [class.is-active]="item.segmentPercent > 0"></span>
+        </div>
+
+        <div class="stop-info">
+          <div class="stop-name-row">
+            <a class="stop-link" [routerLink]="['/', item.slug]">{{ item.stop.place }}</a>
+            @if (item.status === 'current') {
+              <span class="tag-now">Hier</span>
+            } @else if (item.status === 'next') {
+              <span class="tag-next">Nächster Halt</span>
+            } @else if (item.status === 'cancelled') {
+              <span class="tag-cancel">entfällt</span>
+            }
+            @if (item.dwellMinutes > 0 && item.status !== 'cancelled' && !first && !last) {
+              <span class="tag-dwell">{{ item.dwellMinutes }} min</span>
+            }
+          </div>
+          @if (item.stop.alerts && item.stop.alerts.length > 0) {
+            @for (a of item.stop.alerts; track $index) {
+              <span class="stop-alert">{{ a.header || a.description }}</span>
+            }
+          }
+        </div>
+
+        @if (item.stop.platform) {
+          <span class="stop-platform">
+            Gl.
+            @if (item.stop.platformSchedule) {
+              <span class="struck">{{ item.stop.platformSchedule }}</span>
+              <span class="delayed">{{ item.stop.platform }}</span>
+            } @else {
+              {{ item.stop.platform }}
+            }
+          </span>
+        }
+      </li>
+    }
+  </ol>
+</section>

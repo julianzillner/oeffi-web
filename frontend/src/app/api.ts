@@ -60,22 +60,35 @@ export class Api {
     return this.getTripDetails(tripId).pipe(map((details) => details.stops));
   }
 
-  public getTripDetails(tripId: string): Observable<TripDetails> {
+  public getTripDetails(tripId: string, refresh = false): Observable<TripDetails> {
     const id = tripId.trim();
-    const cached = this.tripCache.get(id);
-    if (cached) {
-      return of(cached);
-    }
-    const pending = this.tripInFlight.get(id);
-    if (pending) {
-      return pending;
+    if (!refresh) {
+      const cached = this.tripCache.get(id);
+      if (cached) {
+        return of(cached);
+      }
+      const pending = this.tripInFlight.get(id);
+      if (pending) {
+        return pending;
+      }
     }
 
-    const params = new HttpParams().set('tripId', id);
+    let params = new HttpParams().set('tripId', id);
+    if (refresh) {
+      params = params.set('refresh', 'true');
+    }
     const req$ = this.http.get<TripDetails>('/api/trip', { params }).pipe(
       map((res) => ({
         stops: res.stops ?? [],
+        line: res.line,
+        category: res.category,
+        mode: res.mode,
+        direction: res.direction,
         agencyName: res.agencyName,
+        realTime: res.realTime,
+        cancelled: res.cancelled,
+        onDemand: res.onDemand,
+        updatedAt: res.updatedAt,
         alerts: res.alerts,
       })),
       tap((details) => {
@@ -87,10 +100,16 @@ export class Api {
         }
         this.tripCache.set(id, details);
       }),
-      finalize(() => this.tripInFlight.delete(id)),
+      finalize(() => {
+        if (!refresh) {
+          this.tripInFlight.delete(id);
+        }
+      }),
       shareReplay(1),
     );
-    this.tripInFlight.set(id, req$);
+    if (!refresh) {
+      this.tripInFlight.set(id, req$);
+    }
     return req$;
   }
 
@@ -203,7 +222,15 @@ export interface Alert {
 
 export interface TripDetails {
   stops: Via[];
+  line?: string;
+  category?: string;
+  mode?: string;
+  direction?: string;
   agencyName?: string;
+  realTime?: boolean;
+  cancelled?: boolean;
+  onDemand?: boolean;
+  updatedAt?: string;
   alerts?: Alert[];
 }
 

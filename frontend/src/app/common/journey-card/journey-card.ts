@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { Alert, Api, JourneyEntry, TripDetails, Via } from '../../api';
 import { hasTrainCategoryInfo, InfoByTrainCategory } from '../info-by-train-category/info-by-train-category';
@@ -13,6 +14,7 @@ import { JourneyTime } from './journey-time/journey-time';
 
 @Component({
   imports: [
+    RouterLink,
     MatCardModule,
     MatButtonModule,
     MatIconModule,

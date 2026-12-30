@@ -1,0 +1,189 @@
+<div class="live-page">
+  <div class="top-bar">
+    <button mat-button type="button" class="back-btn" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+      Zurück
+    </button>
+
+    @if (tripId()) {
+      <div class="live-controls">
+        <button
+          type="button"
+          class="control-pill"
+          [class.is-active]="autoRefresh()"
+          (click)="toggleAutoRefresh()"
+          title="Automatische Aktualisierung alle 30 Sekunden"
+        >
+          <span class="pulse-dot" [class.is-paused]="!autoRefresh()" aria-hidden="true"></span>
+          <span>{{ autoRefresh() ? 'Auto 30s' : 'Pausiert' }}</span>
+        </button>
+
+        <button
+          mat-icon-button
+          type="button"
+          aria-label="Jetzt aktualisieren"
+          title="Jetzt aktualisieren"
+          [disabled]="isRefreshing() || isLoading()"
+          (click)="refreshNow()"
+        >
+          <mat-icon [class.spinning]="isRefreshing()">refresh</mat-icon>
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (!tripId()) {
+    <div class="state-card">
+      <mat-icon aria-hidden="true">train</mat-icon>
+      <h1>Keine Fahrt ausgewählt</h1>
+      <p>Öffne eine Live-Ansicht direkt aus einer Abfahrtstafel oder dem Routenplaner.</p>
+      <a mat-stroked-button routerLink="/route">Zum Routenplaner</a>
+    </div>
+  } @else if (isLoading()) {
+    <div class="state-card">
+      <mat-spinner diameter="32" aria-label="Lade Fahrtverlauf"></mat-spinner>
+      <p>Lade Live-Daten…</p>
+    </div>
+  } @else if (errorMessage() && !details()) {
+    <div class="state-card is-error">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ errorMessage() }}</p>
+      <button mat-stroked-button type="button" (click)="refreshNow()">Erneut versuchen</button>
+    </div>
+  } @else if (details(); as trip) {
+    <section class="ice-hero" [class.is-cancelled]="trip.cancelled">
+      <div class="hero-top">
+        <div class="hero-title-group">
+          <div class="hero-badges">
+            <app-train-display
+              [trainCategory]="trip.category || 'undefined'"
+              [trainLine]="lineTitle()"
+            ></app-train-display>
+
+            @if (trip.cancelled) {
+              <span class="status-pill is-cancelled">Fällt aus</span>
+            } @else if (trip.realTime) {
+              <span class="status-pill is-live">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                LIVE
+              </span>
+            } @else {
+              <span class="status-pill">Fahrplan</span>
+            }
+
+            @if (!trip.cancelled && summary().delayMinutes > 0) {
+              <span class="status-pill is-delayed">+{{ summary().delayMinutes }} Min.</span>
+            } @else if (!trip.cancelled && trip.realTime) {
+              <span class="status-pill is-ontime">Pünktlich</span>
+            }
+          </div>
+
+          @if (destinationTitle()) {
+            <h1 class="hero-dest">{{ destinationTitle() }}</h1>
+          }
+
+          <p class="hero-meta">
+            @if (trip.agencyName) {
+              <span>{{ trip.agencyName }}</span>
+            }
+            @if (lastUpdated()) {
+              <span>Stand {{ lastUpdated() }}</span>
+            }
+          </p>
+        </div>
+      </div>
+
+      <div class="hero-status">
+        <div class="status-headline">{{ summary().headline }}</div>
+        @if (summary().subline) {
+          <div class="status-subline">{{ summary().subline }}</div>
+        }
+
+        @if (summary().phase === 'in_transit' && summary().prevStop && summary().nextStop) {
+          <div class="segment-progress">
+            <span class="seg-stop">{{ summary().prevStop!.stop.place }}</span>
+            <div class="seg-track" role="progressbar" [attr.aria-valuenow]="summary().segmentPercent" aria-valuemin="0" aria-valuemax="100">
+              <div class="seg-fill" [style.width.%]="summary().segmentPercent"></div>
+              <span class="seg-train" [style.left.%]="summary().segmentPercent" aria-hidden="true">
+                <mat-icon>train</mat-icon>
+              </span>
+            </div>
+            <span class="seg-stop is-end">{{ summary().nextStop!.stop.place }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="kpi-grid">
+        @if (summary().focusStop; as focus) {
+          <div class="kpi-tile">
+            <span class="kpi-label">
+              {{ summary().phase === 'before' ? 'Abfahrt' : summary().phase === 'at_stop' ? 'Aktueller Halt' : summary().phase === 'finished' ? 'Ziel erreicht' : 'Nächster Halt' }}
+            </span>
+            <span class="kpi-value">{{ focus.stop.place }}</span>
+            <span class="kpi-sub">
+              @if (summary().phase === 'before') {
+                @if (focus.depDelayed) {
+                  <span class="struck">{{ focus.depSched }}</span>
+                  <span class="delayed">{{ focus.depActual }}</span>
+                } @else {
+                  <span>{{ focus.depActual || focus.depSched }}</span>
+                }
+              } @else {
+                @if (focus.arrDelayed) {
+                  <span class="struck">{{ focus.arrSched }}</span>
+                  <span class="delayed">{{ focus.arrActual }}</span>
+                } @else {
+                  <span>{{ focus.arrActual || focus.arrSched }}</span>
+                }
+              }
+              @if (focus.stop.platform) {
+                <span>· Gl.
+                  @if (focus.stop.platformSchedule) {
+                    <span class="struck">{{ focus.stop.platformSchedule }}</span>
+                    <span class="delayed">{{ focus.stop.platform }}</span>
+                  } @else {
+                    {{ focus.stop.platform }}
+                  }
+                </span>
+              }
+            </span>
+          </div>
+        }
+
+        @if (summary().destinationStop; as dest) {
+          <div class="kpi-tile">
+            <span class="kpi-label">Endziel</span>
+            <span class="kpi-value">{{ dest.stop.place }}</span>
+            <span class="kpi-sub">
+              @if (dest.arrDelayed) {
+                <span class="struck">{{ dest.arrSched }}</span>
+                <span class="delayed">{{ dest.arrActual }}</span>
+              } @else {
+                <span>{{ dest.arrActual || dest.arrSched }}</span>
+              }
+              <span>· {{ summary().remainingLabel }}</span>
+            </span>
+          </div>
+        }
+
+        <div class="kpi-tile">
+          <span class="kpi-label">Fortschritt</span>
+          <span class="kpi-value">{{ summary().completedStops }} / {{ summary().totalStops }} Halte</span>
+          <div class="overall-track" role="progressbar" [attr.aria-valuenow]="summary().overallPercent" aria-valuemin="0" aria-valuemax="100">
+            <div class="overall-fill" [style.width.%]="summary().overallPercent"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    @if (trip.alerts && trip.alerts.length > 0) {
+      <div class="alerts-wrap">
+        <app-journey-alerts [alerts]="trip.alerts"></app-journey-alerts>
+      </div>
+    }
+
+    @if (stops().length > 0) {
+      <app-trip-timeline [stops]="stops()"></app-trip-timeline>
+    }
+  }
+</div>

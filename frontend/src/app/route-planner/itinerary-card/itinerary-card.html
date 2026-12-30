@@ -126,6 +126,17 @@
               @if (legView.leg.cancelled) {
                 <span class="badge-cancelled">Fällt aus</span>
               }
+              @if (legView.leg.tripId) {
+                <a
+                  class="live-link"
+                  [routerLink]="['/trip']"
+                  [queryParams]="{ tripId: legView.leg.tripId }"
+                  (click)="$event.stopPropagation()"
+                >
+                  <mat-icon aria-hidden="true">sensors</mat-icon>
+                  <span>Live</span>
+                </a>
+              }
             </div>
 
             <div class="leg-endpoints">

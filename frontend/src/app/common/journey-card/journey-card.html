@@ -67,6 +67,18 @@
             }}</mat-icon>
             <span>{{ showInfo() ? 'Infos schließen' : 'Mehr Infos' }}</span>
           </button>
+
+          @if (item().tripId) {
+            <a
+              mat-button
+              class="panel-toggle"
+              [routerLink]="['/trip']"
+              [queryParams]="{ tripId: item().tripId }"
+            >
+              <mat-icon class="panel-toggle-icon" aria-hidden="true">sensors</mat-icon>
+              <span>Live-Ansicht</span>
+            </a>
+          }
         </div>
       </mat-card-content>
     </div>

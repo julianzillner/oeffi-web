@@ -46,7 +46,15 @@ type Alert struct {
 
 type TripDetails struct {
 	Stops      []ViaStop `json:"stops"`
+	Line       string    `json:"line,omitempty"`
+	Category   string    `json:"category,omitempty"`
+	Mode       string    `json:"mode,omitempty"`
+	Direction  string    `json:"direction,omitempty"`
 	AgencyName string    `json:"agencyName,omitempty"`
+	RealTime   bool      `json:"realTime,omitempty"`
+	Cancelled  bool      `json:"cancelled,omitempty"`
+	OnDemand   bool      `json:"onDemand,omitempty"`
+	UpdatedAt  string    `json:"updatedAt,omitempty"`
 	Alerts     []Alert   `json:"alerts,omitempty"`
 }
 
@@ -853,7 +861,12 @@ type motisTripResponse struct {
 }
 
 type motisTripLeg struct {
+	Mode              string       `json:"mode"`
+	RouteShortName    string       `json:"routeShortName"`
+	DisplayName       string       `json:"displayName"`
+	Headsign          string       `json:"headsign"`
 	RealTime          bool         `json:"realTime"`
+	Cancelled         bool         `json:"cancelled"`
 	AgencyName        string       `json:"agencyName"`
 	From              motisPlace   `json:"from"`
 	To                motisPlace   `json:"to"`
@@ -861,14 +874,16 @@ type motisTripLeg struct {
 	Alerts            []motisAlert `json:"alerts"`
 }
 
-func (c *transitousClient) fetchTrip(ctx context.Context, tripID string) (TripDetails, error) {
+func (c *transitousClient) fetchTrip(ctx context.Context, tripID string, bypassCache bool) (TripDetails, error) {
 	now := time.Now()
-	c.mu.RLock()
-	if entry, ok := c.tripCache[tripID]; ok && now.Before(entry.expiresAt) {
+	if !bypassCache {
+		c.mu.RLock()
+		if entry, ok := c.tripCache[tripID]; ok && now.Before(entry.expiresAt) {
+			c.mu.RUnlock()
+			return entry.details, nil
+		}
 		c.mu.RUnlock()
-		return entry.details, nil
 	}
-	c.mu.RUnlock()
 
 	params := url.Values{"tripId": {tripID}}
 	var resp motisTripResponse
@@ -876,7 +891,7 @@ func (c *transitousClient) fetchTrip(ctx context.Context, tripID string) (TripDe
 		return TripDetails{}, err
 	}
 	if len(resp.Legs) == 0 {
-		return TripDetails{Stops: []ViaStop{}}, nil
+		return TripDetails{Stops: []ViaStop{}, UpdatedAt: now.UTC().Format(time.RFC3339)}, nil
 	}
 
 	leg := resp.Legs[0]
@@ -894,10 +909,30 @@ func (c *transitousClient) fetchTrip(ctx context.Context, tripID string) (TripDe
 	}
 	appendStop(leg.To, "destination", true)
 
+	line := firstNonEmpty(leg.DisplayName, leg.RouteShortName, leg.Mode)
+	category := classifyCategory(leg.Mode, line)
+	direction := firstNonEmpty(leg.Headsign, leg.To.Name)
+	alerts := mapAlerts(leg.Alerts)
+	onDemand := detectOnDemand(
+		leg.Mode,
+		leg.From.PickupType,
+		leg.To.DropOffType,
+		[]string{line, leg.DisplayName, leg.RouteShortName},
+		alerts,
+	)
+
 	details := TripDetails{
 		Stops:      stops,
+		Line:       line,
+		Category:   category,
+		Mode:       strings.TrimSpace(leg.Mode),
+		Direction:  direction,
 		AgencyName: strings.TrimSpace(leg.AgencyName),
-		Alerts:     mapAlerts(leg.Alerts),
+		RealTime:   leg.RealTime,
+		Cancelled:  leg.Cancelled,
+		OnDemand:   onDemand,
+		UpdatedAt:  now.UTC().Format(time.RFC3339),
+		Alerts:     alerts,
 	}
 
 	c.mu.Lock()

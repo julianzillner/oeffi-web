@@ -217,7 +217,8 @@ func (s *Server) handleTrip(c *echo.Context) error {
 	if tripID == "" {
 		return c.JSON(http.StatusBadRequest, errJSON("Pflichtparameter 'tripId' fehlt."))
 	}
-	details, err := s.transitous.fetchTrip(c.Request().Context(), tripID)
+	refresh := strings.EqualFold(strings.TrimSpace(c.QueryParam("refresh")), "true")
+	details, err := s.transitous.fetchTrip(c.Request().Context(), tripID, refresh)
 	if err != nil {
 		c.Echo().Logger.Error("Transitous trip request failed", "error", err, "tripId", tripID)
 		return c.JSON(http.StatusBadGateway, errJSON("Fahrtverlauf ist aktuell nicht erreichbar."))
