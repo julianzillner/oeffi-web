@@ -479,9 +479,16 @@ type motisStopTime struct {
 }
 
 func (c *transitousClient) fetchBoard(ctx context.Context, stopID string, arriveBy bool, limit int, mode string, at time.Time, direction string) ([]JourneyEntry, string, error) {
+	allowedCats := allowedCategoriesForMode(mode)
+	upstreamMode := expandUpstreamMode(mode)
+
 	fetchLimit := limit
 	if limit > 0 {
-		fetchLimit = limit * 2
+		multiplier := 2
+		if len(allowedCats) > 0 {
+			multiplier = 4
+		}
+		fetchLimit = limit * multiplier
 		if fetchLimit > 100 {
 			fetchLimit = 100
 		}
@@ -500,8 +507,8 @@ func (c *transitousClient) fetchBoard(ctx context.Context, stopID string, arrive
 		"time":      {at.UTC().Format(time.RFC3339)},
 		"direction": {dir},
 	}
-	if mode != "" {
-		params.Set("mode", mode)
+	if upstreamMode != "" {
+		params.Set("mode", upstreamMode)
 	}
 
 	var resp motisStoptimesResponse
@@ -511,13 +518,93 @@ func (c *transitousClient) fetchBoard(ctx context.Context, stopID string, arrive
 
 	entries := make([]JourneyEntry, 0, len(resp.StopTimes))
 	for i, st := range resp.StopTimes {
-		entries = append(entries, mapStopTime(st, resp.Place.Name, arriveBy, i))
+		entry := mapStopTime(st, resp.Place.Name, arriveBy, i)
+		if len(allowedCats) > 0 {
+			if _, ok := allowedCats[entry.Category]; !ok {
+				continue
+			}
+		}
+		entries = append(entries, entry)
 	}
 	entries = deduplicateEntries(entries, arriveBy)
 	if limit > 0 && len(entries) > limit {
 		entries = entries[:limit]
 	}
 	return entries, strings.TrimSpace(resp.Place.Name), nil
+}
+
+// expandUpstreamMode widens SUBURBAN queries to also fetch METRO/SUBWAY because some
+// German GTFS feeds (e.g. Hamburg HVV) tag S-Bahn lines as SUBWAY/METRO.
+// Post-filtering via allowedCategoriesForMode ensures only the requested category is returned.
+func expandUpstreamMode(rawMode string) string {
+	trimmed := strings.TrimSpace(rawMode)
+	if trimmed == "" {
+		return ""
+	}
+	seen := make(map[string]struct{})
+	out := make([]string, 0, 6)
+	add := func(m string) {
+		if _, ok := seen[m]; ok {
+			return
+		}
+		seen[m] = struct{}{}
+		out = append(out, m)
+	}
+	hasSuburban := false
+	for _, part := range strings.Split(trimmed, ",") {
+		m := strings.ToUpper(strings.TrimSpace(part))
+		if m == "" {
+			continue
+		}
+		if m == "SUBURBAN" {
+			hasSuburban = true
+		}
+		add(m)
+	}
+	if hasSuburban {
+		add("METRO")
+		add("SUBWAY")
+	}
+	return strings.Join(out, ",")
+}
+
+// allowedCategoriesForMode maps a requested MOTIS mode list to the exact JourneyEntry.Category
+// values that should be kept after classifyCategory runs (fixes mis-tagged S-/U-Bahn feeds).
+func allowedCategoriesForMode(rawMode string) map[string]struct{} {
+	trimmed := strings.TrimSpace(rawMode)
+	if trimmed == "" {
+		return nil
+	}
+	allowed := make(map[string]struct{})
+	for _, part := range strings.Split(trimmed, ",") {
+		switch strings.ToUpper(strings.TrimSpace(part)) {
+		case "HIGHSPEED_RAIL":
+			allowed["ICE"] = struct{}{}
+		case "LONG_DISTANCE":
+			allowed["IC"] = struct{}{}
+			allowed["EC"] = struct{}{}
+			allowed["ICE"] = struct{}{}
+		case "NIGHT_RAIL":
+			allowed["NJ"] = struct{}{}
+		case "REGIONAL_RAIL":
+			allowed["RE"] = struct{}{}
+			allowed["RB"] = struct{}{}
+		case "SUBURBAN":
+			allowed["S"] = struct{}{}
+		case "SUBWAY", "METRO":
+			allowed["U"] = struct{}{}
+		case "TRAM":
+			allowed["Tram"] = struct{}{}
+		case "BUS", "COACH":
+			allowed["Bus"] = struct{}{}
+		case "FERRY":
+			allowed["Fähre"] = struct{}{}
+		}
+	}
+	if len(allowed) == 0 {
+		return nil
+	}
+	return allowed
 }
 
 func deduplicateEntries(entries []JourneyEntry, arriveBy bool) []JourneyEntry {
@@ -1018,9 +1105,12 @@ func classifyCategory(mode, line string) string {
 	case "NIGHT_RAIL":
 		return "NJ"
 	case "SUBURBAN":
+		if isLinePrefixWithDigit(upperLine, "U") {
+			return "U"
+		}
 		return "S"
 	case "SUBWAY", "METRO":
-		if strings.HasPrefix(upperLine, "S") {
+		if isLinePrefixWithDigit(upperLine, "S") {
 			return "S"
 		}
 		return "U"
@@ -1031,10 +1121,25 @@ func classifyCategory(mode, line string) string {
 	case "FERRY":
 		return "Fähre"
 	case "REGIONAL_RAIL":
+		if isLinePrefixWithDigit(upperLine, "S") {
+			return "S"
+		}
+		if isLinePrefixWithDigit(upperLine, "U") {
+			return "U"
+		}
 		return "RE"
 	default:
 		return firstNonEmpty(mode, line)
 	}
+}
+
+// isLinePrefixWithDigit matches lines like "S1", "S 3", "U4" while rejecting "SEV", "SB 1", etc.
+func isLinePrefixWithDigit(upperLine, prefix string) bool {
+	if !strings.HasPrefix(upperLine, prefix) {
+		return false
+	}
+	rest := strings.TrimSpace(strings.TrimPrefix(upperLine, prefix))
+	return len(rest) > 0 && rest[0] >= '0' && rest[0] <= '9'
 }
 
 func hasRailMode(modes []string) bool {
