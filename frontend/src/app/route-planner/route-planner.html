@@ -146,23 +146,17 @@
 
     <div class="options-row">
       <div class="filters-group">
-        <mat-button-toggle-group
-          class="mode-toggle"
+        <select
+          class="mode-select"
           aria-label="Verkehrsmittel"
-          [hideSingleSelectionIndicator]="true"
           [value]="modeFilter()"
-          (change)="modeFilter.set($event.value)"
+          (change)="modeFilter.set($any($event.target).value)"
         >
-          <mat-button-toggle value="all">Alle</mat-button-toggle>
-          <mat-button-toggle value="rail">
-            <mat-icon class="toggle-icon">train</mat-icon>
-            Bahn
-          </mat-button-toggle>
-          <mat-button-toggle value="bus">
-            <mat-icon class="toggle-icon">directions_bus</mat-icon>
-            Bus
-          </mat-button-toggle>
-        </mat-button-toggle-group>
+          <option value="all">Alle Verkehrsmittel</option>
+          @for (opt of transportOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
 
         <mat-checkbox
           class="direct-checkbox"

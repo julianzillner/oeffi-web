@@ -4,10 +4,47 @@ import { finalize, map, Observable, of, shareReplay, tap } from 'rxjs';
 
 const MAX_STATION_CACHE = 100;
 const MAX_TRIP_CACHE = 100;
-export type TransportFilter = 'rail' | 'bus';
-const RAIL_MODES =
-  'HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL,REGIONAL_RAIL,SUBURBAN,METRO,SUBWAY,TRAM,FERRY';
-const BUS_MODES = 'BUS,COACH';
+export type TransportFilter =
+  | 'rail'
+  | 'long_distance'
+  | 'regional'
+  | 'suburban'
+  | 'subway'
+  | 'tram'
+  | 'bus'
+  | 'ferry';
+
+export interface TransportFilterOption {
+  value: TransportFilter;
+  label: string;
+  icon: string;
+}
+
+export const TRANSPORT_MODE_MAP: Record<TransportFilter, string> = {
+  rail: 'HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL,REGIONAL_RAIL,SUBURBAN,METRO,SUBWAY,TRAM,FERRY',
+  long_distance: 'HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL',
+  regional: 'REGIONAL_RAIL',
+  suburban: 'SUBURBAN',
+  subway: 'METRO,SUBWAY',
+  tram: 'TRAM',
+  bus: 'BUS,COACH',
+  ferry: 'FERRY',
+};
+
+export const TRANSPORT_FILTER_OPTIONS: TransportFilterOption[] = [
+  { value: 'rail', label: 'Alle Bahnen', icon: 'train' },
+  { value: 'long_distance', label: 'Fernzüge', icon: 'speed' },
+  { value: 'regional', label: 'Regional', icon: 'directions_railway' },
+  { value: 'suburban', label: 'S-Bahn', icon: 'directions_subway' },
+  { value: 'subway', label: 'U-Bahn', icon: 'subway' },
+  { value: 'tram', label: 'Tram', icon: 'tram' },
+  { value: 'bus', label: 'Bus', icon: 'directions_bus' },
+  { value: 'ferry', label: 'Fähre', icon: 'directions_boat' },
+];
+
+export function isTransportFilter(raw: string | null | undefined): raw is TransportFilter {
+  return Boolean(raw && raw in TRANSPORT_MODE_MAP);
+}
 
 @Service()
 export class Api {
@@ -27,10 +64,14 @@ export class Api {
   public getArrivalsBoard(
     place: string,
     transport: TransportFilter = 'rail',
+    time?: string,
   ): Observable<BoardResult<Arrivals>> {
-    const params = new HttpParams()
+    let params = new HttpParams()
       .set('station', place.trim())
-      .set('mode', transport === 'bus' ? BUS_MODES : RAIL_MODES);
+      .set('mode', TRANSPORT_MODE_MAP[transport] ?? TRANSPORT_MODE_MAP.rail);
+    if (time) {
+      params = params.set('time', time);
+    }
     return this.http
       .get<Arrivals>('/api/arrivals', { params, observe: 'response' })
       .pipe(map((res) => toBoardResult(res, { arrivals: [] })));
@@ -39,10 +80,14 @@ export class Api {
   public getDeparturesBoard(
     place: string,
     transport: TransportFilter = 'rail',
+    time?: string,
   ): Observable<BoardResult<DeparturesResponse>> {
-    const params = new HttpParams()
+    let params = new HttpParams()
       .set('station', place.trim())
-      .set('mode', transport === 'bus' ? BUS_MODES : RAIL_MODES);
+      .set('mode', TRANSPORT_MODE_MAP[transport] ?? TRANSPORT_MODE_MAP.rail);
+    if (time) {
+      params = params.set('time', time);
+    }
     return this.http
       .get<DeparturesResponse>('/api/departures', { params, observe: 'response' })
       .pipe(map((res) => toBoardResult(res, { departures: [] })));
@@ -146,10 +191,8 @@ export class Api {
     if (req.arriveBy) {
       params = params.set('arriveBy', 'true');
     }
-    if (req.mode === 'rail') {
-      params = params.set('mode', RAIL_MODES);
-    } else if (req.mode === 'bus') {
-      params = params.set('mode', BUS_MODES);
+    if (req.mode && req.mode !== 'all') {
+      params = params.set('mode', TRANSPORT_MODE_MAP[req.mode] ?? TRANSPORT_MODE_MAP.rail);
     }
     if (req.maxTransfers !== undefined && req.maxTransfers !== null) {
       params = params.set('maxTransfers', String(req.maxTransfers));
@@ -292,7 +335,7 @@ export interface SiteInfo {
   impressumUrl?: string;
 }
 
-export type PlanModeFilter = 'all' | 'rail' | 'bus';
+export type PlanModeFilter = 'all' | TransportFilter;
 
 export interface PlanRequest {
   from: string;

@@ -180,6 +180,16 @@ func (s *Server) serveBoard(c *echo.Context, arriveBy bool, rawStation string) e
 		return c.JSON(http.StatusBadRequest, errJSON("Ungueltiger Parameter 'limit'."))
 	}
 
+	at, err := parsePlanTime(c.QueryParam("time"))
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, errJSON("Ungültiger Parameter 'time' (erwartet ISO-8601 / RFC3339)."))
+	}
+
+	direction := strings.ToUpper(strings.TrimSpace(c.QueryParam("direction")))
+	if direction != "" && direction != "LATER" && direction != "EARLIER" {
+		return c.JSON(http.StatusBadRequest, errJSON("Ungültiger Parameter 'direction' (LATER oder EARLIER)."))
+	}
+
 	st, found, err := s.transitous.resolveStation(c.Request().Context(), rawStation)
 	if err != nil {
 		c.Echo().Logger.Error("Station resolution failed", "error", err, "station", rawStation)
@@ -190,7 +200,7 @@ func (s *Server) serveBoard(c *echo.Context, arriveBy bool, rawStation string) e
 	}
 
 	mode := strings.TrimSpace(c.QueryParam("mode"))
-	entries, resolvedPlace, err := s.transitous.fetchBoard(c.Request().Context(), st.ID, arriveBy, limit, mode)
+	entries, resolvedPlace, err := s.transitous.fetchBoard(c.Request().Context(), st.ID, arriveBy, limit, mode, at, direction)
 	if err != nil {
 		c.Echo().Logger.Error("Transitous stoptimes request failed", "error", err, "stopId", st.ID)
 		return c.JSON(http.StatusBadGateway, errJSON("Transitous API ist aktuell nicht erreichbar."))

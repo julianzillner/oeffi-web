@@ -25,12 +25,14 @@ import {
 import {
   Alert,
   Api,
+  isTransportFilter,
   Itinerary,
   PlanLeg,
   PlanModeFilter,
   PlanRequest,
   PlanResponse,
   Station,
+  TRANSPORT_FILTER_OPTIONS,
   Via,
 } from '../api';
 import { formatDayLabel, getLocalDayKey } from '../common/date-label';
@@ -97,6 +99,7 @@ export class RoutePlanner implements OnInit {
   public timeControl = new FormControl<string>(toLocalTimeInput(new Date()), { nonNullable: true });
   public arriveBy = signal(false);
   public modeFilter = signal<PlanModeFilter>('all');
+  public readonly transportOptions = TRANSPORT_FILTER_OPTIONS;
   public directOnly = signal(false);
 
   public fromOptions = signal<Station[]>([]);
@@ -315,7 +318,7 @@ export class RoutePlanner implements OnInit {
       this.toControl.setValue(to, { emitEvent: false });
     }
     this.arriveBy.set(arriveBy);
-    if (rawMode === 'rail' || rawMode === 'bus' || rawMode === 'all') {
+    if (rawMode === 'all' || isTransportFilter(rawMode)) {
       this.modeFilter.set(rawMode);
     }
     this.directOnly.set(direct);

@@ -25,3 +25,136 @@
 .tab-icon {
   margin-right: 8px;
 }
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface-variant);
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--mat-sys-on-surface);
+    border-color: rgba(255, 107, 107, 0.45);
+    outline: none;
+  }
+
+  &.is-active {
+    color: #0f1115;
+    background-color: var(--accent-red, #ff6b6b);
+    border-color: var(--accent-red, #ff6b6b);
+    font-weight: 600;
+  }
+}
+
+.time-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.time-pickers {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  input {
+    color-scheme: dark;
+    font: inherit;
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--mat-sys-on-surface);
+    background-color: var(--app-card-bg, #171b22);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    padding: 6px 9px;
+    outline: none;
+
+    &:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    &:focus {
+      border-color: var(--accent-red, #ff6b6b);
+    }
+  }
+}
+
+.time-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface);
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  mat-icon {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: rgba(255, 107, 107, 0.5);
+    background-color: rgba(255, 107, 107, 0.12);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  &.is-active {
+    color: #0f1115;
+    background-color: var(--accent-red, #ff6b6b);
+    border-color: var(--accent-red, #ff6b6b);
+  }
+}
+
+.time-hint {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--accent-red, #ff6b6b);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: rgba(255, 107, 107, 0.12);
+  border: 1px solid rgba(255, 107, 107, 0.28);
+}

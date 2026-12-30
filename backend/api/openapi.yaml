@@ -84,7 +84,7 @@ paths:
 
   /api/arrivals:
     get:
-      summary: Ankünfte ab der aktuellen Uhrzeit
+      summary: Ankünfte ab einem Zeitpunkt (Standard jetzt)
       operationId: getArrivals
       tags: [Boards]
       parameters:
@@ -92,6 +92,8 @@ paths:
         - $ref: '#/components/parameters/StopIdQuery'
         - $ref: '#/components/parameters/LimitQuery'
         - $ref: '#/components/parameters/ModeQuery'
+        - $ref: '#/components/parameters/TimeQuery'
+        - $ref: '#/components/parameters/DirectionQuery'
       responses:
         '200':
           description: Ankünfte ab jetzt
@@ -120,6 +122,8 @@ paths:
         - $ref: '#/components/parameters/StationPath'
         - $ref: '#/components/parameters/LimitQuery'
         - $ref: '#/components/parameters/ModeQuery'
+        - $ref: '#/components/parameters/TimeQuery'
+        - $ref: '#/components/parameters/DirectionQuery'
       responses:
         '200':
           description: Ankünfte ab jetzt
@@ -141,7 +145,7 @@ paths:
 
   /api/departures:
     get:
-      summary: Abfahrten ab der aktuellen Uhrzeit
+      summary: Abfahrten ab einem Zeitpunkt (Standard jetzt)
       operationId: getDepartures
       tags: [Boards]
       parameters:
@@ -149,6 +153,8 @@ paths:
         - $ref: '#/components/parameters/StopIdQuery'
         - $ref: '#/components/parameters/LimitQuery'
         - $ref: '#/components/parameters/ModeQuery'
+        - $ref: '#/components/parameters/TimeQuery'
+        - $ref: '#/components/parameters/DirectionQuery'
       responses:
         '200':
           description: Abfahrten ab jetzt
@@ -177,6 +183,8 @@ paths:
         - $ref: '#/components/parameters/StationPath'
         - $ref: '#/components/parameters/LimitQuery'
         - $ref: '#/components/parameters/ModeQuery'
+        - $ref: '#/components/parameters/TimeQuery'
+        - $ref: '#/components/parameters/DirectionQuery'
       responses:
         '200':
           description: Abfahrten ab jetzt
@@ -342,6 +350,23 @@ components:
       description: Kommagetrennte MOTIS-Verkehrsmittel (z. B. BUS,COACH oder REGIONAL_RAIL,HIGHSPEED_RAIL)
       schema:
         type: string
+    TimeQuery:
+      name: time
+      in: query
+      required: false
+      description: Zeitpunkt (ISO-8601 / RFC3339 oder YYYY-MM-DDTHH:MM in Europe/Berlin). Ermöglicht vergangene und zukünftige Fahrten.
+      schema:
+        type: string
+        example: '2026-12-30T18:00:00Z'
+    DirectionQuery:
+      name: direction
+      in: query
+      required: false
+      description: Suchrichtung ab 'time' (LATER oder EARLIER)
+      schema:
+        type: string
+        enum: [LATER, EARLIER]
+        default: LATER
 
   headers:
     XResolvedStopId:

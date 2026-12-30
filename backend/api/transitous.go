@@ -478,7 +478,7 @@ type motisStopTime struct {
 	Alerts         []motisAlert `json:"alerts"`
 }
 
-func (c *transitousClient) fetchBoard(ctx context.Context, stopID string, arriveBy bool, limit int, mode string) ([]JourneyEntry, string, error) {
+func (c *transitousClient) fetchBoard(ctx context.Context, stopID string, arriveBy bool, limit int, mode string, at time.Time, direction string) ([]JourneyEntry, string, error) {
 	fetchLimit := limit
 	if limit > 0 {
 		fetchLimit = limit * 2
@@ -486,12 +486,19 @@ func (c *transitousClient) fetchBoard(ctx context.Context, stopID string, arrive
 			fetchLimit = 100
 		}
 	}
+	if at.IsZero() {
+		at = time.Now().UTC()
+	}
+	dir := strings.ToUpper(strings.TrimSpace(direction))
+	if dir != "EARLIER" {
+		dir = "LATER"
+	}
 	params := url.Values{
 		"stopId":    {stopID},
 		"n":         {strconv.Itoa(fetchLimit)},
 		"arriveBy":  {strconv.FormatBool(arriveBy)},
-		"time":      {time.Now().UTC().Format(time.RFC3339)},
-		"direction": {"LATER"},
+		"time":      {at.UTC().Format(time.RFC3339)},
+		"direction": {dir},
 	}
 	if mode != "" {
 		params.Set("mode", mode)

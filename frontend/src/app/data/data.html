@@ -2,22 +2,78 @@
 <div class="container">
   <div class="station-header">
     <h1>{{ location() }}</h1>
-    <mat-button-toggle-group
-      aria-label="Verkehrsmittel"
-      [hideSingleSelectionIndicator]="true"
-      [value]="transport()"
-      (change)="transport.set($event.value)"
-    >
-      <mat-button-toggle value="rail">
-        <mat-icon class="toggle-icon">train</mat-icon>
-        Bahn
-      </mat-button-toggle>
-      <mat-button-toggle value="bus">
-        <mat-icon class="toggle-icon">directions_bus</mat-icon>
-        Bus
-      </mat-button-toggle>
-    </mat-button-toggle-group>
   </div>
+
+  <div class="filter-bar" role="group" aria-label="Verkehrsmittel filtern">
+    @for (opt of transportOptions; track opt.value) {
+      <button
+        type="button"
+        class="filter-chip"
+        [class.is-active]="transport() === opt.value"
+        [attr.aria-pressed]="transport() === opt.value"
+        (click)="transport.set(opt.value)"
+      >
+        <mat-icon aria-hidden="true">{{ opt.icon }}</mat-icon>
+        <span>{{ opt.label }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="time-bar" role="group" aria-label="Zeitpunkt wählen">
+    <button
+      type="button"
+      class="time-btn"
+      (click)="shiftTime(-1)"
+      title="Eine Stunde zurück"
+    >
+      <mat-icon aria-hidden="true">chevron_left</mat-icon>
+      <span>−1 Std.</span>
+    </button>
+
+    <div class="time-pickers">
+      <input
+        type="date"
+        aria-label="Datum"
+        [value]="dateInputValue()"
+        (change)="onDateInput($any($event.target).value)"
+      />
+      <input
+        type="time"
+        aria-label="Uhrzeit"
+        [value]="timeInputValue()"
+        (change)="onTimeInput($any($event.target).value)"
+      />
+    </div>
+
+    <button
+      type="button"
+      class="time-btn"
+      (click)="shiftTime(1)"
+      title="Eine Stunde vor"
+    >
+      <span>+1 Std.</span>
+      <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    </button>
+
+    <button
+      type="button"
+      class="time-btn is-now"
+      [class.is-active]="isCustomTime()"
+      [disabled]="!isCustomTime()"
+      (click)="resetToNow()"
+    >
+      <mat-icon aria-hidden="true">schedule</mat-icon>
+      <span>Jetzt</span>
+    </button>
+
+    @if (isCustomTime()) {
+      <span class="time-hint">Ab {{ selectedTimeLabel() }}</span>
+    }
+    @if (isLoading()) {
+      <mat-spinner diameter="18" aria-label="Lade Tafel"></mat-spinner>
+    }
+  </div>
+
   <mat-tab-group>
     <mat-tab>
       <ng-template mat-tab-label>
